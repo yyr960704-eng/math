@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>貓咪大戰爭：拉普拉斯防衛戰</title>
+    <title>s 域大冒險：春日部拉普拉斯討伐戰</title>
     <script>
         MathJax = {
             tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
@@ -13,480 +13,603 @@
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
     <style>
         :root {
+            --shin-red: #e63946;
+            --shin-yellow: #ffd166;
+            --shin-blue: #2ec4b6;
+            --sky-top: #7dd3fc;
+            --sky-mid: #bae6fd;
+            --grass-light: #86efac;
+            --grass-dark: #22c55e;
             --ink: #1e293b;
-            --gold: #facc15;
-            --shin-red: #ef4444;
-            --shin-yellow: #fde047;
-            --cat-blue: #38bdf8;
+            --card-bg: rgba(255, 253, 245, 0.94);
+            --panel-bg: #fff9eb;
             --hp-green: #22c55e;
             --hp-red: #ef4444;
+            --gold: #f59e0b;
         }
 
         * {
             box-sizing: border-box;
-            font-family: 'Noto Sans TC', 'Segoe UI', system-ui, sans-serif;
-            user-select: none;
+            font-family: 'Chiron GoRound TC', 'Noto Sans TC', 'Comic Sans MS', 'Segoe UI', sans-serif;
         }
 
         body {
             margin: 0;
-            padding: 12px;
+            padding: 20px;
             min-height: 100vh;
-            background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 55%, #fef08a 100%);
             display: flex;
             justify-content: center;
             align-items: center;
             color: var(--ink);
-        }
-
-        .game-shell {
-            width: 100%;
-            max-width: 960px;
-            background: #fffdf7;
-            border: 4px solid var(--ink);
-            border-radius: 22px;
-            box-shadow: 10px 10px 0 var(--ink);
-            overflow: hidden;
-        }
-
-        /* 頂部狀態列 */
-        .top-bar {
-            background: repeating-linear-gradient(90deg, #ef4444 0px, #ef4444 26px, #facc15 26px, #facc15 52px);
-            border-bottom: 4px solid var(--ink);
-            padding: 10px 16px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .title-pill {
-            background: #ffffff;
-            border: 3px solid var(--ink);
-            box-shadow: 3px 3px 0 var(--ink);
-            padding: 5px 14px;
-            border-radius: 999px;
-            font-weight: 900;
-            font-size: 1.05rem;
-        }
-
-        .hud-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .hud-pill {
-            background: #1e293b;
-            color: #facc15;
-            border: 3px solid var(--ink);
-            padding: 5px 13px;
-            border-radius: 999px;
-            font-weight: 900;
-            font-size: 0.92rem;
-        }
-
-        .btn-mini {
-            background: #ffffff;
-            color: var(--ink);
-            border: 3px solid var(--ink);
-            box-shadow: 2px 2px 0 var(--ink);
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-weight: 800;
-            font-size: 0.82rem;
-            cursor: pointer;
-        }
-        .btn-mini:active { transform: translate(2px, 2px); box-shadow: none; }
-
-        /* 錦囊區 */
-        .cheat-sheet {
-            background: #fef9c3;
-            border-bottom: 3px solid var(--ink);
-            padding: 12px 16px;
-            font-size: 0.86rem;
-            line-height: 1.65;
-        }
-
-        /* 橫向塔防戰場 (Canvas) */
-        .battlefield-wrap {
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, #fef08a 100%);
             position: relative;
-            width: 100%;
-            height: 230px;
-            border-bottom: 4px solid var(--ink);
-            background: #bae6fd;
-            overflow: hidden;
+            overflow-x: hidden;
         }
 
-        canvas#battleCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        .tower-hp-overlay {
-            position: absolute;
-            top: 8px;
-            left: 12px;
-            right: 12px;
-            display: flex;
-            justify-content: space-between;
+        /* 蠟筆小新風格背景層：太陽、雲朵、春日部山丘與草地 */
+        .shin-bg {
+            position: fixed;
+            inset: 0;
             pointer-events: none;
-            font-weight: 900;
-            font-size: 0.85rem;
-        }
-
-        .tower-tag {
-            background: rgba(255, 255, 255, 0.92);
-            border: 2.5px solid var(--ink);
-            padding: 3px 10px;
-            border-radius: 10px;
-            box-shadow: 2px 2px 0 var(--ink);
-        }
-
-        /* 貓咪大戰爭底部召喚列 */
-        .summon-bar {
-            background: #334155;
-            border-bottom: 4px solid var(--ink);
-            padding: 10px 12px;
-            display: grid;
-            grid-template-columns: 1.1fr repeat(5, 1fr) 1.1fr;
-            gap: 8px;
-            align-items: stretch;
-        }
-
-        @media (max-width: 760px) {
-            .summon-bar { grid-template-columns: repeat(4, 1fr); }
-            .battlefield-wrap { height: 195px; }
-        }
-
-        .unit-btn {
-            position: relative;
-            background: #f8fafc;
-            border: 3px solid var(--ink);
-            border-radius: 12px;
-            padding: 6px 4px;
-            text-align: center;
-            cursor: pointer;
+            z-index: 0;
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.08s;
         }
 
-        .unit-btn:hover:not(:disabled) { background: #fef08a; transform: translateY(-2px); }
-        .unit-btn:active:not(:disabled) { transform: translateY(1px); }
-        .unit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-        .unit-icon { font-size: 1.65rem; line-height: 1.1; }
-        .unit-name { font-size: 0.74rem; font-weight: 900; color: var(--ink); }
-        .unit-cost {
-            background: #1e293b;
-            color: #facc15;
-            font-size: 0.72rem;
-            font-weight: 900;
-            border-radius: 6px;
-            padding: 1px 4px;
-            margin-top: 2px;
+        .sun-badge {
+            position: fixed;
+            top: 24px;
+            right: 32px;
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            background: #fde047;
+            border: 4px solid var(--ink);
+            box-shadow: 0 0 0 6px rgba(253, 224, 71, 0.35), 6px 6px 0 var(--ink);
         }
 
-        .cd-mask {
+        .cloud {
+            position: fixed;
+            background: #ffffff;
+            border: 3.5px solid var(--ink);
+            border-radius: 999px;
+            box-shadow: 4px 4px 0 rgba(30, 41, 59, 0.18);
+        }
+
+        .cloud::before, .cloud::after {
+            content: "";
             position: absolute;
+            background: #ffffff;
+            border: 3.5px solid var(--ink);
+            border-radius: 50%;
+        }
+
+        .cloud-1 {
+            width: 118px;
+            height: 40px;
+            top: 46px;
+            left: 6%;
+        }
+        .cloud-1::before { width: 52px; height: 52px; top: -26px; left: 16px; border-bottom: none; }
+        .cloud-1::after { width: 42px; height: 42px; top: -18px; right: 16px; border-bottom: none; }
+
+        .cloud-2 {
+            width: 96px;
+            height: 34px;
+            top: 120px;
+            left: 24%;
+            opacity: 0.92;
+        }
+        .cloud-2::before { width: 42px; height: 42px; top: -22px; left: 14px; border-bottom: none; }
+        .cloud-2::after { width: 34px; height: 34px; top: -15px; right: 14px; border-bottom: none; }
+
+        .hill-back {
+            position: fixed;
+            bottom: 45px;
+            left: -10%;
+            width: 75%;
+            height: 190px;
+            background: #86efac;
+            border: 4px solid var(--ink);
+            border-radius: 65% 55% 0 0 / 100% 100% 0 0;
+        }
+
+        .hill-front {
+            position: fixed;
+            bottom: 40px;
+            right: -12%;
+            width: 78%;
+            height: 165px;
+            background: #4ade80;
+            border: 4px solid var(--ink);
+            border-radius: 55% 65% 0 0 / 100% 100% 0 0;
+        }
+
+        .ground-strip {
+            position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            height: 0%;
-            background: rgba(15, 23, 42, 0.62);
-            pointer-events: none;
+            height: 58px;
+            background: repeating-linear-gradient(
+                90deg,
+                #22c55e 0px,
+                #22c55e 28px,
+                #16a34a 28px,
+                #16a34a 56px
+            );
+            border-top: 4px solid var(--ink);
         }
 
-        .special-btn {
-            background: linear-gradient(180deg, #fde047, #f59e0b);
-        }
-        .cannon-btn {
-            background: linear-gradient(180deg, #7dd3fc, #0284c7);
-            color: #ffffff;
-        }
-        .cannon-btn .unit-name { color: #ffffff; text-shadow: 1px 1px 0 var(--ink); }
-
-        /* 下半部：拉普拉斯答題賺錢區 */
-        .quiz-panel {
-            padding: 16px 18px;
-            background: #fffbeb;
+        /* 主遊戲卡片：紅黃撞色 + 粗黑漫畫邊框 */
+        .game-container {
+            position: relative;
+            z-index: 1;
+            background: var(--card-bg);
+            border-radius: 26px;
+            box-shadow: 10px 10px 0 var(--ink), 0 20px 40px rgba(30, 41, 59, 0.25);
+            width: 100%;
+            max-width: 820px;
+            padding: 26px;
+            border: 4px solid var(--ink);
         }
 
-        .quiz-header {
+        /* 小新上衣紅黃條紋頂部飾帶 */
+        .shin-stripe-bar {
+            height: 12px;
+            border-radius: 999px;
+            border: 3px solid var(--ink);
+            margin-bottom: 16px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--shin-red) 0px,
+                var(--shin-red) 24px,
+                var(--shin-yellow) 24px,
+                var(--shin-yellow) 48px
+            );
+        }
+
+        header {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-            gap: 6px;
+            gap: 12px;
+            border-bottom: 3px dashed var(--ink);
+            padding-bottom: 14px;
+            margin-bottom: 16px;
         }
 
-        .q-badge {
-            background: #fde047;
-            border: 2.5px solid var(--ink);
-            padding: 2px 10px;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 900;
+        .title-group h1 {
+            margin: 0;
+            font-size: 1.58rem;
+            color: var(--ink);
+            text-shadow: 2px 2px 0 var(--shin-yellow);
+            letter-spacing: 0.5px;
         }
 
-        .reward-badge {
-            color: #b45309;
-            font-weight: 900;
-            font-size: 0.86rem;
-        }
-
-        .question-text {
-            background: #ffffff;
-            border: 3px solid var(--ink);
-            box-shadow: 4px 4px 0 var(--ink);
-            border-radius: 14px;
-            padding: 13px 16px;
-            font-size: 1.03rem;
-            line-height: 1.55;
-            margin-bottom: 12px;
+        .title-group p {
+            margin: 4px 0 0;
+            color: #475569;
+            font-size: 0.88rem;
             font-weight: 600;
         }
 
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .best-badge {
+            background: var(--shin-yellow);
+            border: 3px solid var(--ink);
+            box-shadow: 3px 3px 0 var(--ink);
+            color: var(--ink);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .formula-hint-btn {
+            background: var(--shin-red);
+            border: 3px solid var(--ink);
+            box-shadow: 3px 3px 0 var(--ink);
+            color: #ffffff;
+            padding: 7px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 800;
+            transition: transform 0.12s;
+        }
+
+        .formula-hint-btn:hover { transform: translate(-1px, -1px); }
+        .formula-hint-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+        .cheat-sheet {
+            background: #fef9c3;
+            padding: 15px 18px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            line-height: 1.75;
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
+        }
+
+        .progress-wrapper { margin-bottom: 16px; }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            color: #334155;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .stage-dots {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 7px;
+        }
+
+        .stage-dot {
+            height: 11px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            border: 2.5px solid var(--ink);
+            transition: all 0.25s;
+        }
+
+        .stage-dot.done { background: var(--hp-green); }
+        .stage-dot.active {
+            background: var(--shin-red);
+            transform: scaleY(1.15);
+        }
+
+        /* 戰鬥舞台 */
+        .battle-arena {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 100%);
+            padding: 18px 20px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+            border: 3.5px solid var(--ink);
+            box-shadow: 5px 5px 0 var(--ink);
+            position: relative;
+        }
+
+        .combatant {
+            width: 40%;
+            text-align: center;
+            position: relative;
+        }
+
+        .avatar {
+            font-size: 3.8rem;
+            margin-bottom: 6px;
+            display: inline-block;
+            filter: drop-shadow(3px 4px 0 rgba(30, 41, 59, 0.25));
+        }
+
+        .combatant.hero .avatar { animation: bounceHop 2.2s ease-in-out infinite; }
+        .combatant.monster .avatar { animation: wiggleMonster 2s ease-in-out infinite; }
+
+        @keyframes bounceHop {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(-3deg); }
+        }
+
+        @keyframes wiggleMonster {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(4deg) scale(1.04); }
+        }
+
+        .shake { animation: shakeHit 0.4s !important; }
+        @keyframes shakeHit {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-12px) rotate(-6deg); }
+            40% { transform: translateX(12px) rotate(6deg); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+
+        .float-pop {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: 900;
+            font-size: 1.15rem;
+            pointer-events: none;
+            animation: popUp 0.9s ease-out forwards;
+            text-shadow: 2px 2px 0 #ffffff, -1px -1px 0 #ffffff;
+            white-space: nowrap;
+        }
+
+        @keyframes popUp {
+            0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+            25% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); }
+            100% { opacity: 0; transform: translate(-50%, -34px) scale(0.95); }
+        }
+
+        .hp-bar-bg {
+            background: #ffffff;
+            height: 15px;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+            border: 3px solid var(--ink);
+        }
+
+        .hp-bar-fill {
+            height: 100%;
+            background: var(--hp-green);
+            transition: width 0.4s ease;
+        }
+
+        .monster-hp { background: var(--hp-red); }
+
+        .center-hud { text-align: center; width: 20%; }
+
+        .stage-badge {
+            display: inline-block;
+            background: var(--shin-yellow);
+            border: 3px solid var(--ink);
+            color: var(--ink);
+            font-weight: 900;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        .combo-pill {
+            margin-top: 8px;
+            display: inline-block;
+            background: #ffffff;
+            border: 2.5px solid var(--ink);
+            color: var(--shin-red);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+
+        /* 題目框 */
+        .question-box {
+            background: var(--panel-bg);
+            padding: 18px 20px;
+            border-radius: 18px;
+            margin-bottom: 16px;
+            font-size: 1.08rem;
+            line-height: 1.65;
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
+        }
+
+        .q-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            color: var(--ink);
+            background: var(--shin-yellow);
+            border: 2px solid var(--ink);
+            padding: 2px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+
+        /* 選項按鈕 */
         .options-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            gap: 12px;
         }
 
         @media (max-width: 640px) {
             .options-grid { grid-template-columns: 1fr; }
+            .battle-arena { padding: 14px; }
+            .avatar { font-size: 3rem; }
+            .sun-badge { width: 64px; height: 64px; top: 12px; right: 14px; }
         }
 
-        .opt-btn {
+        button.option-btn {
             background: #ffffff;
+            color: var(--ink);
             border: 3px solid var(--ink);
-            box-shadow: 3px 3px 0 var(--ink);
-            border-radius: 12px;
-            padding: 10px 13px;
-            text-align: left;
-            font-size: 0.96rem;
-            font-weight: 700;
+            box-shadow: 4px 4px 0 var(--ink);
+            padding: 13px 15px;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 600;
             cursor: pointer;
+            transition: all 0.14s ease;
+            text-align: left;
             display: flex;
             align-items: center;
-            gap: 9px;
-            transition: all 0.12s;
-        }
-
-        .opt-btn:hover:not(:disabled) {
-            background: #fef9c3;
-            transform: translate(-1px, -1px);
-            box-shadow: 5px 5px 0 var(--ink);
+            gap: 10px;
         }
 
         .opt-key {
-            background: #fde047;
-            border: 2px solid var(--ink);
-            border-radius: 7px;
-            min-width: 25px;
-            height: 25px;
+            background: var(--shin-yellow);
+            color: var(--ink);
+            font-weight: 900;
+            font-size: 0.85rem;
+            min-width: 28px;
+            height: 28px;
+            border-radius: 8px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-weight: 900;
-            font-size: 0.82rem;
+            border: 2px solid var(--ink);
         }
 
-        .opt-btn.correct { background: #bbf7d0 !important; }
-        .opt-btn.wrong { background: #fecdd3 !important; }
+        button.option-btn:hover:not(:disabled) {
+            background: #fef9c3;
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--ink);
+        }
 
-        .feedback-strip {
-            margin-top: 10px;
-            padding: 10px 14px;
-            border-radius: 12px;
-            border: 2.5px solid var(--ink);
+        button.option-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        button.option-btn:disabled { cursor: not-allowed; opacity: 0.78; }
+
+        button.correct {
+            background: #bbf7d0 !important;
+            border-color: var(--ink) !important;
+            opacity: 1 !important;
+        }
+
+        button.wrong {
+            background: #fecdd3 !important;
+            border-color: var(--ink) !important;
+            opacity: 1 !important;
+        }
+
+        /* 解析區 */
+        .feedback-box {
+            margin-top: 16px;
+            padding: 16px 18px;
+            border-radius: 16px;
             background: #ffffff;
-            font-size: 0.9rem;
-            line-height: 1.5;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
+            display: none;
+            line-height: 1.65;
         }
 
-        .next-q-btn {
-            background: #ef4444;
-            color: #ffffff;
-            border: 2.5px solid var(--ink);
-            box-shadow: 3px 3px 0 var(--ink);
-            border-radius: 10px;
-            padding: 7px 16px;
-            font-weight: 900;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        /* 過關/戰敗彈窗遮罩 */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.72);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 50;
-            padding: 16px;
-        }
-
-        .modal-card {
-            background: #fffdf7;
-            border: 4px solid var(--ink);
-            box-shadow: 10px 10px 0 var(--ink);
-            border-radius: 24px;
-            padding: 28px 24px;
-            max-width: 460px;
-            width: 100%;
-            text-align: center;
-        }
-
-        .modal-btn {
-            background: #ef4444;
+        .action-btn {
+            background: var(--shin-red);
             color: #ffffff;
             border: 3px solid var(--ink);
             box-shadow: 4px 4px 0 var(--ink);
+            padding: 12px 24px;
             border-radius: 14px;
-            padding: 12px 26px;
-            font-size: 1.05rem;
+            font-size: 1rem;
             font-weight: 900;
             cursor: pointer;
             margin-top: 14px;
             width: 100%;
+            transition: transform 0.12s;
         }
 
-        .hidden { display: none !important; }
+        .action-btn:hover { transform: translate(-1px, -1px); }
+        .action-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+
+        .hidden { display: none; }
+
+        .shortcut-tip {
+            text-align: center;
+            color: #475569;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-top: 14px;
+        }
     </style>
 </head>
 <body>
 
-<div class="game-shell">
-    <!-- 頂部狀態列 -->
-    <div class="top-bar">
-        <div class="title-pill">🐱 貓咪大戰爭：拉普拉斯防衛戰</div>
-        <div class="hud-group">
-            <div class="hud-pill" id="stage-hud">第 1 / 7 關：春日部草原</div>
-            <div class="hud-pill" id="money-hud">💰 120 / 300</div>
-            <button class="btn-mini" onclick="toggleCheatSheet()">📜 公式錦囊</button>
-        </div>
-    </div>
-
-    <!-- 公式小抄 -->
-    <div id="cheat-sheet" class="cheat-sheet hidden">
-        <strong>✨ 貓咪軍團・拉普拉斯轉換速查表：</strong><br>
-        • $\mathcal{L}\{1\}=\frac{1}{s}$ ｜ $\mathcal{L}\{t^n\}=\frac{n!}{s^{n+1}}$ ｜ $\mathcal{L}\{e^{at}\}=\frac{1}{s-a} \ (s>a)$ ｜ $\mathcal{L}\{\sin\omega t\}=\frac{\omega}{s^2+\omega^2}$ ｜ $\mathcal{L}\{\cos\omega t\}=\frac{s}{s^2+\omega^2}$<br>
-        • <strong>第一平移：</strong> $\mathcal{L}\{e^{at}f(t)\}=F(s-a)$ ｜ <strong>微分：</strong> $\mathcal{L}\{f'\}=sF-f(0)$ ｜ <strong>第二平移：</strong> $\mathcal{L}\{f(t-a)u(t-a)\}=e^{-as}F(s)$ ｜ $\mathcal{L}\{\delta(t-a)\}=e^{-as}$
-    </div>
-
-    <!-- 橫向塔防戰場 -->
-    <div class="battlefield-wrap">
-        <canvas id="battleCanvas" width="960" height="230"></canvas>
-        <div class="tower-hp-overlay">
-            <div class="tower-tag" style="color: #15803d;">🏰 貓咪城堡：<span id="cat-tower-hp">1000 / 1000</span></div>
-            <div class="tower-tag" style="color: #dc2626;">🏯 <span id="enemy-tower-name">青椒魔王塔</span>：<span id="enemy-tower-hp">800 / 800</span></div>
-        </div>
-    </div>
-
-    <!-- 貓咪出兵列 -->
-    <div class="summon-bar">
-        <button class="unit-btn special-btn" id="wallet-btn" onclick="upgradeWallet()">
-            <div class="unit-icon">👛</div>
-            <div class="unit-name" id="wallet-lv-text">錢包 Lv.1</div>
-            <div class="unit-cost" id="wallet-cost-text">$100</div>
-        </button>
-
-        <button class="unit-btn" id="unit-btn-0" onclick="spawnCat(0)">
-            <div class="unit-icon">🐱</div>
-            <div class="unit-name">坦克貓</div>
-            <div class="unit-cost">$50</div>
-            <div class="cd-mask" id="cd-0"></div>
-        </button>
-
-        <button class="unit-btn" id="unit-btn-1" onclick="spawnCat(1)">
-            <div class="unit-icon">🦵</div>
-            <div class="unit-name">美腿貓</div>
-            <div class="unit-cost">$100</div>
-            <div class="cd-mask" id="cd-1"></div>
-        </button>
-
-        <button class="unit-btn" id="unit-btn-2" onclick="spawnCat(2)">
-            <div class="unit-icon">🦍</div>
-            <div class="unit-name">巨人貓</div>
-            <div class="unit-cost">$180</div>
-            <div class="cd-mask" id="cd-2"></div>
-        </button>
-
-        <button class="unit-btn" id="unit-btn-3" onclick="spawnCat(3)">
-            <div class="unit-icon">🐉</div>
-            <div class="unit-name">噴火龍貓</div>
-            <div class="unit-cost">$260</div>
-            <div class="cd-mask" id="cd-3"></div>
-        </button>
-
-        <button class="unit-btn" id="unit-btn-4" onclick="spawnCat(4)">
-            <div class="unit-icon">⚡</div>
-            <div class="unit-name">動感貓神</div>
-            <div class="unit-cost">$380</div>
-            <div class="cd-mask" id="cd-4"></div>
-        </button>
-
-        <button class="unit-btn cannon-btn" id="cannon-btn" onclick="fireCatCannon()" disabled>
-            <div class="unit-icon">🔫</div>
-            <div class="unit-name">貓咪雷射砲</div>
-            <div class="unit-cost" id="cannon-pct">充能 0%</div>
-        </button>
-    </div>
-
-    <!-- 下半部：拉普拉斯答題賺錢區 -->
-    <div class="quiz-panel">
-        <div class="quiz-header">
-            <span class="q-badge" id="q-topic-badge">第 1 關・定義與加權窗</span>
-            <span class="reward-badge" id="combo-reward-text">💡 答對 +$140 軍費（連擊 0）</span>
-        </div>
-
-        <div class="question-text" id="question-text">題目載入中...</div>
-        <div class="options-grid" id="options-container"></div>
-
-        <div class="feedback-strip hidden" id="feedback-strip">
-            <div id="feedback-msg"></div>
-            <button class="next-q-btn" id="next-q-btn" onclick="loadNextQuestion()">下一題賺軍費 ➡️</button>
-        </div>
-    </div>
+<!-- 春日部蠟筆小新風格背景元素 -->
+<div class="shin-bg" aria-hidden="true">
+    <div class="sun-badge"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="hill-back"></div>
+    <div class="hill-front"></div>
+    <div class="ground-strip"></div>
 </div>
 
-<!-- 過關 / 失敗彈窗 -->
-<div class="modal-overlay hidden" id="stage-modal">
-    <div class="modal-card">
-        <div style="font-size: 4.2rem;" id="modal-emoji">🎉</div>
-        <h2 id="modal-title" style="margin: 10px 0 6px;">攻陷敵方城堡！</h2>
-        <p id="modal-desc" style="color: #475569; font-weight: 600; line-height: 1.6;"></p>
-        <button class="modal-btn" id="modal-action-btn" onclick="handleModalAction()">進軍下一關 ➡️</button>
+<div class="game-container">
+    <div class="shin-stripe-bar"></div>
+
+    <header>
+        <div class="title-group">
+            <h1>🖍️ 春日部 $s$ 域大冒險：拉普拉斯討伐戰</h1>
+            <p>工程數學(一) 第3章｜打光怪物血量才能推進下一關！</p>
+        </div>
+        <div class="header-actions">
+            <span class="best-badge" id="best-record">🏆 最高紀錄：第 0/7 關</span>
+            <button class="formula-hint-btn" onclick="toggleCheatSheet()">📜 小新錦囊</button>
+        </div>
+    </header>
+
+    <div id="cheat-sheet" class="cheat-sheet hidden">
+        <strong>✨ 春日部防衛隊・公式小抄：</strong><br>
+        • $\mathcal{L}\{1\} = \frac{1}{s}$ &nbsp;|&nbsp; $\mathcal{L}\{t^n\} = \frac{n!}{s^{n+1}}$ &nbsp;|&nbsp; $\mathcal{L}\{e^{at}\} = \frac{1}{s-a} \ (s>a)$<br>
+        • $\mathcal{L}\{\sin\omega t\} = \frac{\omega}{s^2+\omega^2}$ &nbsp;|&nbsp; $\mathcal{L}\{\cos\omega t\} = \frac{s}{s^2+\omega^2}$ &nbsp;|&nbsp; $\mathcal{L}\{\sinh at\} = \frac{a}{s^2-a^2}$<br>
+        • <strong>第一平移：</strong> $\mathcal{L}\{e^{at}f(t)\} = F(s-a)$ &nbsp;|&nbsp; <strong>乘 $t$ 微分：</strong> $\mathcal{L}\{tf(t)\} = -F'(s)$<br>
+        • <strong>微分定理：</strong> $\mathcal{L}\{f'\} = sF - f(0)$ &nbsp;|&nbsp; $\mathcal{L}\{f''\} = s^2F - sf(0) - f'(0)$<br>
+        • <strong>第二平移：</strong> $\mathcal{L}\{f(t-a)u(t-a)\} = e^{-as}F(s)$ &nbsp;|&nbsp; $\mathcal{L}\{g(t)u(t-a)\} = e^{-as}\mathcal{L}\{g(t+a)\}$<br>
+        • <strong>脈衝與摺積：</strong> $\mathcal{L}\{\delta(t-a)\} = e^{-as}$ &nbsp;|&nbsp; $\mathcal{L}\{(f*g)(t)\} = F(s)G(s)$ &nbsp;|&nbsp; <strong>初值：</strong> $\lim_{s\to\infty} sF(s) = f(0^+)$
+    </div>
+
+    <div class="progress-wrapper">
+        <div class="progress-meta">
+            <span id="progress-stage-text">關卡進度：第 1 / 7 關</span>
+            <span id="progress-q-text">本關第 1 回合（怪物歸零才過關）</span>
+        </div>
+        <div class="stage-dots" id="stage-dots"></div>
+    </div>
+
+    <div id="battle-screen">
+        <div class="battle-arena">
+            <div class="combatant hero" id="hero-box">
+                <div class="avatar" id="hero-avatar">👦</div>
+                <div><strong>動感小新勇者</strong></div>
+                <div class="hp-bar-bg"><div class="hp-bar-fill" id="hero-hp-bar" style="width: 100%;"></div></div>
+                <small id="hero-hp-text" style="font-weight: 700;">HP: 100 / 100</small>
+            </div>
+
+            <div class="center-hud">
+                <span class="stage-badge" id="stage-label">第 1 關</span>
+                <div style="font-size: 1.3rem; margin: 8px 0; font-weight: 900; color: var(--shin-red);">VS</div>
+                <div class="combo-pill" id="combo-badge">⚡ 0 連擊</div>
+            </div>
+
+            <div class="combatant monster" id="monster-box">
+                <div class="avatar" id="monster-avatar">🟢</div>
+                <div><strong id="monster-name">發散史萊姆</strong></div>
+                <div class="hp-bar-bg"><div class="hp-bar-fill monster-hp" id="monster-hp-bar" style="width: 100%;"></div></div>
+                <small id="monster-hp-text" style="font-weight: 700;">HP: 100 / 100</small>
+            </div>
+        </div>
+
+        <div class="question-box" id="question-text">載入題目中...</div>
+        <div class="options-grid" id="options-container"></div>
+
+        <div class="feedback-box" id="feedback-box">
+            <div id="feedback-text"></div>
+            <button class="action-btn" id="next-btn" onclick="nextTurn()">繼續戰鬥 ➡️</button>
+        </div>
+
+        <div class="shortcut-tip">💡 快捷鍵：按 <b>A / B / C / D</b> 選答案，按 <b>Enter</b> 繼續｜選項每次自動隨機洗牌</div>
+    </div>
+
+    <div id="end-screen" class="hidden" style="text-align: center; padding: 30px 14px;">
+        <div style="font-size: 4.8rem;" id="end-emoji">🏆</div>
+        <h2 id="end-title" style="margin: 12px 0 8px;">恭喜通關！</h2>
+        <p id="end-desc" style="color: #475569; max-width: 520px; margin: 0 auto 10px; line-height: 1.65; font-weight: 600;"></p>
+        <p id="end-stats" style="color: var(--shin-red); font-weight: 900; font-size: 1.05rem;"></p>
+        <button class="action-btn" style="max-width: 320px;" onclick="restartGame()">🔄 再次挑戰</button>
     </div>
 </div>
 
 <script>
-    // ==================== 1. 拉普拉斯轉換完整題庫 (7大關) ====================
     const stages = [
         {
-            title: "第 1 / 7 關：春日部草原",
-            enemyTowerName: "青椒發散塔",
-            enemyTowerHp: 650,
-            enemySpawnInterval: 4.4,
-            enemyPool: [
-                { icon: "🫑", name: "青椒怪", hp: 130, atk: 16, speed: 34, range: 26, reward: 25 },
-                { icon: "🐌", name: "發散蝸牛", hp: 220, atk: 22, speed: 22, range: 28, reward: 40 }
-            ],
+            stageName: "第 1 關・定義與存在性",
+            monsterName: "青椒發散怪",
+            monsterAvatar: "🫑",
+            maxHp: 100,
             questions: [
                 {
                     tag: "定義與 $s$ 意義",
@@ -498,7 +621,7 @@
                         "$s$ 越小越容易收斂，越大越容易發散"
                     ],
                     ans: 0,
-                    exp: "$s$ 越大，$e^{-st}$ 衰減越快，只看得到 $t$ 很小時的早期行為（初值定理取 $s\\to\\infty$）。"
+                    exp: "<strong>解析：</strong>$s$ 越大，$e^{-st}$ 衰減越快，只看得到 $t$ 很小時的早期行為；因此 $s\\to\\infty$ 對應 $t\\to 0^+$（初值定理）。"
                 },
                 {
                     tag: "符號與收斂範圍",
@@ -510,7 +633,7 @@
                         "$\\frac{1}{s-4}, \\quad s > -4$"
                     ],
                     ans: 0,
-                    exp: "代入 $a=-4$ 得 $\\frac{1}{s-(-4)} = \\frac{1}{s+4}$，成立條件為 $s > -4$。"
+                    exp: "<strong>解析：</strong>由 $\\mathcal{L}\\{e^{at}\\} = \\frac{1}{s-a} \\ (s>a)$ 代入 $a=-4$，得 $\\frac{1}{s-(-4)} = \\frac{1}{s+4}$，成立條件為 $s > -4$。"
                 },
                 {
                     tag: "存在條件判別",
@@ -522,11 +645,11 @@
                         "$f(t) = \\sinh 3t$"
                     ],
                     ans: 0,
-                    exp: "$e^{t^2}$ 成長比任何 $Me^{ct}$ 都快，瑕積分發散。"
+                    exp: "<strong>解析：</strong>$e^{t^2}$ 的成長速度比任何 $Me^{ct}$ 都快，瑕積分會發散；而 $\\cos(e^t)$ 雖然振盪快但有界，因此存在轉換。"
                 },
                 {
                     tag: "由定義算分段函數",
-                    q: "設 $f(t) = 1 \\ (0 \\le t < 2)$ 且 $0 \\ (t \\ge 2)$，由定義求得 $F(s)$ 為何？",
+                    q: "設 $f(t) = \\begin{cases} 1, & 0 \\le t < 2 \\\\ 0, & t \\ge 2 \\end{cases}$，由定義 $\\int_0^\\infty e^{-st}f(t)dt$ 求得 $F(s)$ 為何？",
                     options: [
                         "$\\frac{1 - e^{-2s}}{s}$",
                         "$\\frac{e^{-2s}}{s}$",
@@ -534,19 +657,15 @@
                         "$\\frac{1 - e^{2s}}{s}$"
                     ],
                     ans: 0,
-                    exp: "$\\int_0^2 e^{-st}dt = \\left[-\\frac{e^{-st}}{s}\\right]_0^2 = \\frac{1 - e^{-2s}}{s}$。"
+                    exp: "<strong>解析：</strong>積分上限只需算到 $2$：$\\int_0^2 e^{-st}dt = \\left[-\\frac{e^{-st}}{s}\\right]_0^2 = \\frac{1 - e^{-2s}}{s}$。"
                 }
             ]
         },
         {
-            title: "第 2 / 7 關：三角蝙蝠洞",
-            enemyTowerName: "三角恆等式堡",
-            enemyTowerHp: 850,
-            enemySpawnInterval: 4.1,
-            enemyPool: [
-                { icon: "🦇", name: "三角蝙蝠", hp: 150, atk: 20, speed: 44, range: 26, reward: 30 },
-                { icon: "🐍", name: "雙曲巨蟒", hp: 280, atk: 28, speed: 26, range: 32, reward: 50 }
-            ],
+            stageName: "第 2 關・基本表與恆等式",
+            monsterName: "動感蝙蝠俠",
+            monsterAvatar: "🦇",
+            maxHp: 100,
             questions: [
                 {
                     tag: "線性與基本表",
@@ -558,7 +677,7 @@
                         "$\\frac{4}{s^3} - \\frac{6s}{s^2+4} + \\frac{8}{s^2+4}$"
                     ],
                     ans: 0,
-                    exp: "$t^2 \\leftrightarrow \\frac{2!}{s^3}$；$\\sin 2t$ 分子是 $\\omega=2$，$\\cos 2t$ 分子是 $s$。"
+                    exp: "<strong>解析：</strong>$\\mathcal{L}\\{t^2\\} = \\frac{2!}{s^3}$ 乘 $2$ 得 $\\frac{4}{s^3}$；$\\sin 2t$ 分子是 $\\omega=2$（乘 $3$ 得 $6$），$\\cos 2t$ 分子是 $s$（乘 $4$ 得 $4s$）。"
                 },
                 {
                     tag: "三角恆等式",
@@ -570,11 +689,11 @@
                         "$\\frac{3}{s^2+36}$"
                     ],
                     ans: 0,
-                    exp: "半角公式 $\\cos^2 3t = \\frac{1+\\cos 6t}{2}$，逐項查表即得。"
+                    exp: "<strong>解析：</strong>利用半角公式 $\\cos^2 3t = \\frac{1+\\cos 6t}{2}$，逐項查表得 $\\frac{1}{2s} + \\frac{s}{2(s^2+36)}$。"
                 },
                 {
                     tag: "雙曲函數",
-                    q: "下列何者為 $\\mathcal{L}\\{\\sinh 3t\\}$ 的正確轉換式與範圍？",
+                    q: "下列何者為 $\\mathcal{L}\\{\\sinh 3t\\}$ 的正確轉換式與收斂範圍？",
                     options: [
                         "$\\frac{3}{s^2-9}, \\quad s > 3$",
                         "$\\frac{3}{s^2+9}, \\quad s > 0$",
@@ -582,7 +701,7 @@
                         "$\\frac{3}{s^2-9}, \\quad s > 0$"
                     ],
                     ans: 0,
-                    exp: "$\\mathcal{L}\\{\\sinh at\\} = \\frac{a}{s^2-a^2} \\ (s > |a|)$。"
+                    exp: "<strong>解析：</strong>$\\mathcal{L}\\{\\sinh at\\} = \\frac{a}{s^2-a^2} \\ (s > |a|)$；代入 $a=3$ 得 $\\frac{3}{s^2-9} \\ (s>3)$。"
                 },
                 {
                     tag: "反轉換湊係數",
@@ -594,19 +713,15 @@
                         "$2\\cos 9t + \\frac{5}{9}\\sin 9t$"
                     ],
                     ans: 0,
-                    exp: "常數 $5$ 必須除以 $\\omega=3$ 湊成 $\\frac{5}{3}\\cdot\\frac{3}{s^2+9}$。"
+                    exp: "<strong>解析：</strong>拆成 $2\\cdot\\frac{s}{s^2+9} + \\frac{5}{3}\\cdot\\frac{3}{s^2+9}$，常數 $5$ 必須除以 $\\omega=3$！"
                 }
             ]
         },
         {
-            title: "第 3 / 7 關：肥嘟嘟平移谷",
-            enemyTowerName: "配方法要塞",
-            enemyTowerHp: 1050,
-            enemySpawnInterval: 3.9,
-            enemyPool: [
-                { icon: "🐷", name: "肥嘟嘟豬", hp: 360, atk: 32, speed: 24, range: 30, reward: 55 },
-                { icon: "🗿", name: "阻尼石像", hp: 480, atk: 38, speed: 18, range: 34, reward: 70 }
-            ],
+            stageName: "第 3 關・第一平移與配方",
+            monsterName: "肥嘟嘟左衛門",
+            monsterAvatar: "🐷",
+            maxHp: 120,
             questions: [
                 {
                     tag: "第一平移正向",
@@ -618,7 +733,7 @@
                         "$\\frac{6}{(s-3)^3}$"
                     ],
                     ans: 0,
-                    exp: "$t^2 \\leftrightarrow \\frac{2}{s^3}$，乘上 $e^{3t}$ 將 $s \\to s-3$ 得 $\\frac{2}{(s-3)^3}$。"
+                    exp: "<strong>解析：</strong>$t^2 \\leftrightarrow \\frac{2!}{s^3} = \\frac{2}{s^3}$，乘上 $e^{3t}$ 將 $s$ 換成 $s-3$，得 $\\frac{2}{(s-3)^3}$。"
                 },
                 {
                     tag: "配方與湊分子",
@@ -630,11 +745,11 @@
                         "$e^{-2t}\\left(2\\cos 3t + \\sin 3t\\right)$"
                     ],
                     ans: 0,
-                    exp: "分母 $(s+2)^2+9$，分子 $2(s+2)-1 = 2(s+2)-\\frac{1}{3}\\cdot 3$。"
+                    exp: "<strong>解析：</strong>分母配方 $(s+2)^2 + 9$（$a=-2, \\omega=3$）。分子改寫為 $2(s+2) - 1 = 2(s+2) - \\frac{1}{3}\\cdot 3$，反轉換得 $e^{-2t}(2\\cos 3t - \\frac{1}{3}\\sin 3t)$。"
                 },
                 {
                     tag: "常見陷阱題",
-                    q: "求 $\\mathcal{L}^{-1}\\left\\{\\frac{s+3}{s^2+2s+5}\\right\\}$：",
+                    q: "求 $\\mathcal{L}^{-1}\\left\\{\\frac{s+3}{s^2+2s+5}\\right\\}$（注意常數項要除以 $\\omega$！）：",
                     options: [
                         "$e^{-t}(\\cos 2t + \\sin 2t)$",
                         "$e^{-t}(\\cos 2t + 3\\sin 2t)$",
@@ -642,7 +757,7 @@
                         "$e^{t}(\\cos 2t + \\sin 2t)$"
                     ],
                     ans: 0,
-                    exp: "分子 $s+3=(s+1)+1\\cdot 2$，常數除以 $\\omega=2$ 後係數為 $1$。"
+                    exp: "<strong>解析：</strong>分母 $(s+1)^2+4$ 得 $a=-1, \\omega=2$；分子 $s+3 = (s+1) + 2 = (s+1) + 1\\cdot 2$，故 $\\sin 2t$ 的係數為 $1$。"
                 },
                 {
                     tag: "分子平移細節",
@@ -654,19 +769,15 @@
                         "$\\frac{s-2}{(s-2)^2 + 9}$"
                     ],
                     ans: 0,
-                    exp: "分子與分母的每一個 $s$ 都要替換成 $s+2$！"
+                    exp: "<strong>解析：</strong>$s \\to s+2$ 時，<strong>分子與分母的每一個 $s$</strong> 都要替換成 $s+2$！"
                 }
             ]
         },
         {
-            title: "第 4 / 7 關：初值九頭蛇沼澤",
-            enemyTowerName: "部分分式神殿",
-            enemyTowerHp: 1250,
-            enemySpawnInterval: 3.7,
-            enemyPool: [
-                { icon: "🐉", name: "初值九頭蛇", hp: 420, atk: 36, speed: 26, range: 36, reward: 65 },
-                { icon: "🐊", name: "遮蓋法鱷魚", hp: 310, atk: 30, speed: 34, range: 28, reward: 50 }
-            ],
+            stageName: "第 4 關・微分定理與部分分式",
+            monsterName: "園長先生巨龍",
+            monsterAvatar: "🦖",
+            maxHp: 120,
             questions: [
                 {
                     tag: "二階微分定理",
@@ -678,7 +789,7 @@
                         "$s^2 Y(s) - 1$"
                     ],
                     ans: 0,
-                    exp: "$s^2Y(s) - sy(0) - y'(0) = s^2Y(s) - s + 1$。"
+                    exp: "<strong>解析：</strong>$\\mathcal{L}\\{y''\\} = s^2Y(s) - sy(0) - y'(0) = s^2Y(s) - s(1) - (-1) = s^2Y(s) - s + 1$。"
                 },
                 {
                     tag: "乘 $t$ 微分性質",
@@ -690,18 +801,23 @@
                         "$\\frac{\\omega}{(s^2+\\omega^2)^2}$"
                     ],
                     ans: 0,
-                    exp: "對 $\\frac{\\omega}{s^2+\\omega^2}$ 微分再加負號得 $\\frac{2\\omega s}{(s^2+\\omega^2)^2}$。"
+                    exp: "<strong>解析：</strong>$F(s) = \\frac{\\omega}{s^2+\\omega^2}$，對 $s$ 微分得 $F'(s) = \\frac{-2\\omega s}{(s^2+\\omega^2)^2}$，加負號得 $\\frac{2\\omega s}{(s^2+\\omega^2)^2}$。"
                 },
                 {
                     tag: "遮蓋法求係數",
-                    q: "設 $\\frac{2s+1}{s(s+1)(s+2)} = \\frac{A}{s} + \\frac{B}{s+1} + \\frac{C}{s+2}$，求 $B$ 的值：",
-                    options: ["$1$", "$\\frac{1}{2}$", "$-1$", "$-\\frac{3}{2}$"],
+                    q: "設 $\\frac{2s+1}{s(s+1)(s+2)} = \\frac{A}{s} + \\frac{B}{s+1} + \\frac{C}{s+2}$，用遮蓋法求 $B$ 的值：",
+                    options: [
+                        "$1$",
+                        "$\\frac{1}{2}$",
+                        "$-1$",
+                        "$-\\frac{3}{2}$"
+                    ],
                     ans: 0,
-                    exp: "遮住 $(s+1)$ 代入 $s=-1$ 得 $\\frac{-1}{-1}=1$。"
+                    exp: "<strong>解析：</strong>遮住 $(s+1)$ 並代入 $s=-1$：$B = \\frac{2(-1)+1}{(-1)(-1+2)} = \\frac{-1}{-1} = 1$。"
                 },
                 {
                     tag: "重極點形式",
-                    q: "對 $\\frac{1}{s^2(s+1)}$ 做部分分式展開，正確的假設形式為何？",
+                    q: "對分母含重根的 $\\frac{1}{s^2(s+1)}$ 做部分分式展開，正確的假設形式為何？",
                     options: [
                         "$\\frac{A}{s} + \\frac{B}{s^2} + \\frac{C}{s+1}$",
                         "$\\frac{A}{s^2} + \\frac{C}{s+1}$",
@@ -709,23 +825,19 @@
                         "$\\frac{A}{s} + \\frac{B}{s+1}$"
                     ],
                     ans: 0,
-                    exp: "重根 $s^2$ 必須包含 $\\frac{A}{s}$ 與 $\\frac{B}{s^2}$ 兩項。"
+                    exp: "<strong>解析：</strong>重根 $(s-p)^2$ 必須拆成 $\\frac{A}{s-p} + \\frac{B}{(s-p)^2}$ 兩項，漏掉一次方項是常見錯誤！"
                 }
             ]
         },
         {
-            title: "第 5 / 7 關：康打姆步階基地",
-            enemyTowerName: "第二平移巨塔",
-            enemyTowerHp: 1450,
-            enemySpawnInterval: 3.5,
-            enemyPool: [
-                { icon: "🤖", name: "康打姆機器人", hp: 560, atk: 42, speed: 22, range: 38, reward: 80 },
-                { icon: "🛸", name: "延遲飛碟", hp: 260, atk: 28, speed: 46, range: 30, reward: 55 }
-            ],
+            stageName: "第 5 關・步階函數與分段外力",
+            monsterName: "康打姆機器人",
+            monsterAvatar: "🤖",
+            maxHp: 100,
             questions: [
                 {
                     tag: "分段外力步階寫法",
-                    q: "分段函數 $f(t)=1\\ (0\\le t<1)$、$2\\ (1\\le t<3)$、$0\\ (t\\ge 3)$ 寫成步階組合為何？",
+                    q: "分段函數 $f(t) = \\begin{cases} 1, & 0 \\le t < 1 \\\\ 2, & 1 \\le t < 3 \\\\ 0, & t \\ge 3 \\end{cases}$ 寫成單位步階組合為何？",
                     options: [
                         "$1 + u(t-1) - 2u(t-3)$",
                         "$1 + 2u(t-1) - u(t-3)$",
@@ -733,7 +845,7 @@
                         "$1 - u(t-1) + 2u(t-3)$"
                     ],
                     ans: 0,
-                    exp: "每到分段點加上「新值減舊值」乘 $u(t-a)$。"
+                    exp: "<strong>解析：</strong>起初為 $1$；$t=1$ 時跳 $+1$（加 $u(t-1)$）；$t=3$ 時由 $2$ 跳到 $0$（加 $-2u(t-3)$）。"
                 },
                 {
                     tag: "第二平移反轉換",
@@ -745,7 +857,7 @@
                         "$e^{-3t}\\sin t$"
                     ],
                     ans: 0,
-                    exp: "看到 $e^{-3s}$ 即把反轉換的 $\\sin t$ 右移 $3$ 並乘 $u(t-3)$。"
+                    exp: "<strong>解析：</strong>$e^{-3s}$ 代表延遲 $a=3$；$\\frac{1}{s^2+1} \\leftrightarrow \\sin t$，將 $t$ 換成 $t-3$ 並乘 $u(t-3)$。"
                 },
                 {
                     tag: "第二平移第二形式",
@@ -757,19 +869,15 @@
                         "$\\frac{e^{2s}}{s^2}$"
                     ],
                     ans: 0,
-                    exp: "套用 $e^{-2s}\\mathcal{L}\\{t+2\\} = e^{-2s}(\\frac{1}{s^2}+\\frac{2}{s})$。"
+                    exp: "<strong>解析：</strong>套用 $\\mathcal{L}\\{g(t)u(t-a)\\} = e^{-as}\\mathcal{L}\\{g(t+a)\\}$，將 $g(t)=t$ 平移成 $g(t+2)=t+2$ 再轉換。"
                 }
             ]
         },
         {
-            title: "第 6 / 7 關：脈衝共振研究所",
-            enemyTowerName: "摺積幽靈塔",
-            enemyTowerHp: 1650,
-            enemySpawnInterval: 3.3,
-            enemyPool: [
-                { icon: "👻", name: "共振幽靈", hp: 380, atk: 44, speed: 38, range: 35, reward: 70 },
-                { icon: "🐰", name: "妮妮暴走兔", hp: 620, atk: 48, speed: 28, range: 34, reward: 90 }
-            ],
+            stageName: "第 6 關・脈衝與摺積定理",
+            monsterName: "妮妮兔子暴走怪",
+            monsterAvatar: "🐰",
+            maxHp: 100,
             questions: [
                 {
                     tag: "摺積與乘積迷思",
@@ -781,7 +889,7 @@
                         "時域商數 $f(t)/g(t)$"
                     ],
                     ans: 0,
-                    exp: "$s$ 域相乘對應時域摺積 $(f*g)(t)$。"
+                    exp: "<strong>解析：</strong>$s$ 域相乘 $F(s)G(s)$ 對應時域的<strong>摺積</strong> $(f*g)(t)$，不是 $f(t)g(t)$！"
                 },
                 {
                     tag: "脈衝敲擊響應",
@@ -793,11 +901,11 @@
                         "$\\frac{2e^{-2s}}{s(s^2+4)}$"
                     ],
                     ans: 0,
-                    exp: "$\\mathcal{L}\\{\\delta(t-2)\\} = e^{-2s}$，除以 $(s^2+4)$ 即得。"
+                    exp: "<strong>解析：</strong>零初始條件下，左邊轉換為 $(s^2+4)Y(s)$，右邊 $\\mathcal{L}\\{\\delta(t-2)\\} = e^{-2s}$，故 $Y(s) = \\frac{e^{-2s}}{s^2+4}$。"
                 },
                 {
                     tag: "共振的 $s$ 域訊號",
-                    q: "無阻尼系統受同頻率外力 $y'' + 4y = \\cos 2t$ 產生共振時，其 $Y(s)$ 分母特徵為何？",
+                    q: "無阻尼系統受同頻率外力 $y'' + 4y = \\cos 2t$ 產生共振時，其 $Y(s)$ 分母會出現什麼特徵？",
                     options: [
                         "虛軸上的重極點 $\\pm 2i$，分母為 $(s^2+4)^2$",
                         "實軸上的負極點 $s = -2$",
@@ -805,23 +913,19 @@
                         "極點全部落在右半平面 $+2$"
                     ],
                     ans: 0,
-                    exp: "虛軸重極點 $\\pm 2i$ 使時域解乘上 $t$，產生線性成長共振。"
+                    exp: "<strong>解析：</strong>$Y(s) = \\frac{s}{(s^2+4)^2}$，虛軸重極點 $\\pm 2i$ 會使時域解乘上 $t$（$y = \\frac{t}{4}\\sin 2t$），振幅隨時間線性成長！"
                 }
             ]
         },
         {
-            title: "最終關 7 / 7：極點大魔王城",
-            enemyTowerName: "極點大魔王堡",
-            enemyTowerHp: 2100,
-            enemySpawnInterval: 3.1,
-            enemyPool: [
-                { icon: "👹", name: "極點大魔王", hp: 850, atk: 55, speed: 22, range: 42, reward: 120 },
-                { icon: "🦖", name: "園長巨龍", hp: 650, atk: 46, speed: 28, range: 36, reward: 95 }
-            ],
+            stageName: "最終關・轉移函數與極點",
+            monsterName: "極點大魔王",
+            monsterAvatar: "👹",
+            maxHp: 150,
             questions: [
                 {
                     tag: "穩定性與直流增益",
-                    q: "系統轉移函數 $H(s) = \\frac{10}{s^2+2s+10}$，其極點位置與單位步階穩態值 $y(\\infty)$ 為何？",
+                    q: "系統轉移函數 $H(s) = \\frac{10}{s^2+2s+10}$，其極點位置、穩定性與單位步階穩態值 $y(\\infty)$ 分別為何？",
                     options: [
                         "極點 $-1\\pm 3i$（左半平面、穩定），穩態值 $H(0) = 1$",
                         "極點 $+1\\pm 3i$（右半平面、不穩定），穩態值 $1$",
@@ -829,23 +933,23 @@
                         "極點 $-1\\pm 3i$（穩定），穩態值 $0$"
                     ],
                     ans: 0,
-                    exp: "分母 $(s+1)^2+9=0 \\Rightarrow s=-1\\pm 3i$ 穩定，且 $H(0)=1$。"
+                    exp: "<strong>解析：</strong>分母 $(s+1)^2+9=0 \\Rightarrow s=-1\\pm 3i$（實部 $-1 < 0$，在左半平面故穩定）；單位步階穩態值為 $H(0) = \\frac{10}{10} = 1$。"
                 },
                 {
                     tag: "終值定理限制",
-                    q: "系統 $y'' + 4y = 8, \\ y(0)=y'(0)=0$，為何<strong>不能</strong>直接用終值定理讀出穩態值？",
+                    q: "系統 $y'' + 4y = 8, \\ y(0)=y'(0)=0$，為何<strong>不能</strong>直接用終值定理 $\\lim_{s\\to 0} sY(s)$ 讀出穩態值？",
                     options: [
-                        "因為 $sY(s)$ 有純虛極點 $\\pm 2i$（等幅振盪），不滿足左半平面條件",
+                        "因為 $sY(s)$ 有純虛極點 $\\pm 2i$（等幅振盪），不滿足左半平面收斂條件",
                         "因為初始條件不為零",
                         "因為外力是常數 $8$ 不是斜坡",
                         "終值定理只能用於一階系統"
                     ],
                     ans: 0,
-                    exp: "純虛極點 $\\pm 2i$ 導致等幅振盪，系統不收斂到定值。"
+                    exp: "<strong>解析：</strong>$Y(s) = \\frac{8}{s(s^2+4)}$，分母有純虛極點 $\\pm 2i$，系統會等幅振盪而不會趨近單一定值，因此終值定理不適用。"
                 },
                 {
                     tag: "極點位置與時域對應",
-                    q: "若系統轉移函數 $H(s)$ 的極點位於負實軸 $s = -p \\ (p > 0)$，脈衝響應 $h(t)$ 為何？",
+                    q: "若系統轉移函數 $H(s)$ 的極點位於左半平面實軸 $s = -p \\ (p > 0)$，其脈衝響應 $h(t)$ 的行為為何？",
                     options: [
                         "單調指數衰減 $e^{-pt}$，無振盪且系統穩定",
                         "衰減振盪 $e^{-pt}\\cos\\omega t$",
@@ -853,7 +957,7 @@
                         "指數發散成長 $e^{pt}$"
                     ],
                     ans: 0,
-                    exp: "實部管衰減、虛部管振盪；負實極點無虛部故純指數衰減。"
+                    exp: "<strong>解析：</strong>極點實部管衰減/成長、虛部管振盪；負實極點無虛部，對應純指數衰減 $e^{-pt}$。"
                 },
                 {
                     tag: "重極點與臨界阻尼",
@@ -865,55 +969,21 @@
                         "$\\frac{1}{t} e^{-pt}$"
                     ],
                     ans: 0,
-                    exp: "第一平移定理：$(s+p)^2$ 對應 $t e^{-pt}$。"
+                    exp: "<strong>解析：</strong>由第一平移定理，$(s+p)^2$ 對應 $t e^{-pt}$，正是第 2 章特徵方程重根乘 $t$ 的由來！"
                 }
             ]
         }
     ];
 
-    // ==================== 2. 貓咪兵種設定 ====================
-    const catCatalog = [
-        { name: "坦克貓", icon: "🐱", cost: 50, hp: 240, atk: 18, speed: 46, range: 26, cdMax: 2.0 },
-        { name: "美腿貓", icon: "🦵", cost: 100, hp: 180, atk: 44, speed: 40, range: 65, cdMax: 3.2 },
-        { name: "巨人貓", icon: "🦍", cost: 180, hp: 460, atk: 78, speed: 28, range: 34, cdMax: 5.0 },
-        { name: "噴火龍貓", icon: "🐉", cost: 260, hp: 320, atk: 115, speed: 34, range: 95, cdMax: 6.5 },
-        { name: "動感貓神", icon: "⚡", cost: 380, hp: 550, atk: 180, speed: 42, range: 110, cdMax: 8.5 }
-    ];
-
-    // ==================== 3. 遊戲狀態變數 ====================
-    const CANVAS_W = 960;
-    const CANVAS_H = 230;
-    const CAT_TOWER_X = 95;
-    const ENEMY_TOWER_X = 865;
-
-    let stageIdx = 0;
-    let gamePaused = false;
-    let money = 120;
-    let walletLv = 1;
-    let maxMoney = 300;
-    let incomePerSec = 14;
-
-    let catTowerHp = 1000;
-    let catTowerMaxHp = 1000;
-    let enemyTowerHp = stages[0].enemyTowerHp;
-    let enemyTowerMaxHp = stages[0].enemyTowerHp;
-
-    let cats = [];
-    let enemies = [];
-    let floatTexts = [];
-    let cannonCharge = 0; // 0 ~ 100
-    let cannonBeamTimer = 0;
-    let catCooldowns = [0, 0, 0, 0, 0];
-    let enemySpawnTimer = 1.5;
-
-    // 題庫狀態
-    let stageDeck = [];
-    let currentShuffledAns = 0;
-    let answeredCurrent = false;
+    const HERO_MAX_HP = 100;
+    let currentStageIdx = 0;
+    let heroHp = HERO_MAX_HP;
+    let monsterHp = stages[0].maxHp;
     let combo = 0;
-
-    const canvas = document.getElementById("battleCanvas");
-    const ctx = canvas.getContext("2d");
+    let turnInStage = 0;
+    let answeredCurrent = false;
+    let currentShuffledAns = 0;
+    let stageDeck = [];
 
     function shuffleArray(arr) {
         const copy = [...arr];
@@ -924,492 +994,245 @@
         return copy;
     }
 
+    function initStageDeck(stageIdx) {
+        stageDeck = shuffleArray(stages[stageIdx].questions);
+    }
+
+    function loadBestRecord() {
+        const best = Number(localStorage.getItem("laplace_best_stage_shin") || 0);
+        document.getElementById("best-record").innerText = `🏆 最高紀錄：第 ${best}/${stages.length} 關`;
+    }
+
+    function saveBestRecord(clearedStagesCount) {
+        const prev = Number(localStorage.getItem("laplace_best_stage_shin") || 0);
+        if (clearedStagesCount > prev) {
+            localStorage.setItem("laplace_best_stage_shin", String(clearedStagesCount));
+            loadBestRecord();
+        }
+    }
+
+    function renderStageDots() {
+        const container = document.getElementById("stage-dots");
+        container.innerHTML = "";
+        for (let i = 0; i < stages.length; i++) {
+            const dot = document.createElement("div");
+            dot.className = "stage-dot";
+            if (i < currentStageIdx) dot.classList.add("done");
+            else if (i === currentStageIdx) dot.classList.add("active");
+            container.appendChild(dot);
+        }
+
+        document.getElementById("progress-stage-text").innerText = `關卡進度：第 ${currentStageIdx + 1} / ${stages.length} 關`;
+        document.getElementById("progress-q-text").innerText = `本關第 ${turnInStage + 1} 回合（怪物歸零才過關）`;
+    }
+
     function toggleCheatSheet() {
-        const el = document.getElementById("cheat-sheet");
-        el.classList.toggle("hidden");
-        MathJax.typesetPromise([el]);
+        const sheet = document.getElementById("cheat-sheet");
+        sheet.classList.toggle("hidden");
+        MathJax.typesetPromise([sheet]);
     }
 
-    // ==================== 4. 塔防戰鬥與召喚操作 ====================
-    function upgradeWallet() {
-        const cost = walletLv * 100;
-        if (walletLv >= 5 || money < cost) return;
-        money -= cost;
-        walletLv++;
-        maxMoney += 150;
-        incomePerSec += 8;
-        addFloatText(CAT_TOWER_X, 90, `錢包 Lv.${walletLv}!`, "#f59e0b");
-        updateHudUI();
+    function spawnFloatText(targetBoxId, text, color) {
+        const box = document.getElementById(targetBoxId);
+        const el = document.createElement("div");
+        el.className = "float-pop";
+        el.style.color = color;
+        el.innerText = text;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 920);
     }
 
-    function spawnCat(idx) {
-        const spec = catCatalog[idx];
-        if (money < spec.cost || catCooldowns[idx] > 0 || gamePaused) return;
-        money -= spec.cost;
-        catCooldowns[idx] = spec.cdMax;
-        cats.push({
-            ...spec,
-            maxHp: spec.hp,
-            x: CAT_TOWER_X + 25,
-            atkTimer: 0,
-            bobPhase: Math.random() * 6
-        });
-        updateHudUI();
-    }
-
-    function fireCatCannon() {
-        if (cannonCharge < 100 || gamePaused) return;
-        cannonCharge = 0;
-        cannonBeamTimer = 0.45;
-        const dmg = 160 + stageIdx * 35;
-
-        enemies.forEach(e => {
-            e.hp -= dmg;
-            e.x = Math.min(ENEMY_TOWER_X - 20, e.x + 85); // 強力擊退！
-            addFloatText(e.x, 125, `-${dmg} 雷射!`, "#0284c7");
-        });
-        enemyTowerHp = Math.max(0, enemyTowerHp - Math.floor(dmg * 0.5));
-        addFloatText(ENEMY_TOWER_X, 95, `-${Math.floor(dmg * 0.5)}`, "#0284c7");
-        updateHudUI();
-    }
-
-    function addFloatText(x, y, text, color) {
-        floatTexts.push({ x, y, text, color, life: 0.9 });
-    }
-
-    function spawnEnemyForStage() {
-        const pool = stages[stageIdx].enemyPool;
-        const template = pool[Math.floor(Math.random() * pool.length)];
-        enemies.push({
-            ...template,
-            maxHp: template.hp,
-            x: ENEMY_TOWER_X - 25,
-            atkTimer: 0,
-            bobPhase: Math.random() * 6
-        });
-    }
-
-    // ==================== 5. 遊戲主迴圈 (60FPS) ====================
-    let lastTime = performance.now();
-
-    function gameLoop(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-
-        if (!gamePaused) {
-            updateBattle(dt);
-        }
-        renderBattle();
-        requestAnimationFrame(gameLoop);
-    }
-
-    function updateBattle(dt) {
-        // 自然產錢與貓咪砲充能
-        money = Math.min(maxMoney, money + incomePerSec * dt);
-        cannonCharge = Math.min(100, cannonCharge + 6.5 * dt);
-        if (cannonBeamTimer > 0) cannonBeamTimer -= dt;
-
-        // 冷卻更新
-        for (let i = 0; i < catCooldowns.length; i++) {
-            if (catCooldowns[i] > 0) catCooldowns[i] = Math.max(0, catCooldowns[i] - dt);
-        }
-
-        // 敵方定期出兵
-        enemySpawnTimer -= dt;
-        if (enemySpawnTimer <= 0) {
-            spawnEnemyForStage();
-            enemySpawnTimer = stages[stageIdx].enemySpawnInterval;
-        }
-
-        // 貓咪移動與攻擊
-        cats.forEach(cat => {
-            cat.bobPhase += dt * 9;
-            // 尋找射程內最前面的敵人或敵塔
-            let targetEnemy = null;
-            let minDist = Infinity;
-            for (const e of enemies) {
-                const dist = e.x - cat.x;
-                if (dist >= -15 && dist <= cat.range && dist < minDist) {
-                    minDist = dist;
-                    targetEnemy = e;
-                }
-            }
-
-            const distToTower = ENEMY_TOWER_X - cat.x;
-            if (targetEnemy) {
-                cat.atkTimer += dt;
-                if (cat.atkTimer >= 0.85) {
-                    cat.atkTimer = 0;
-                    targetEnemy.hp -= cat.atk;
-                    addFloatText(targetEnemy.x, 135, `-${cat.atk}`, "#16a34a");
-                }
-            } else if (distToTower <= cat.range) {
-                cat.atkTimer += dt;
-                if (cat.atkTimer >= 0.9) {
-                    cat.atkTimer = 0;
-                    enemyTowerHp = Math.max(0, enemyTowerHp - cat.atk);
-                    addFloatText(ENEMY_TOWER_X, 105, `-${cat.atk}`, "#ef4444");
-                }
-            } else {
-                cat.x += cat.speed * dt;
-            }
-        });
-
-        // 敵人移動與攻擊
-        enemies.forEach(enemy => {
-            enemy.bobPhase += dt * 8;
-            let targetCat = null;
-            let minDist = Infinity;
-            for (const c of cats) {
-                const dist = enemy.x - c.x;
-                if (dist >= -15 && dist <= enemy.range && dist < minDist) {
-                    minDist = dist;
-                    targetCat = c;
-                }
-            }
-
-            const distToCatTower = enemy.x - CAT_TOWER_X;
-            if (targetCat) {
-                enemy.atkTimer += dt;
-                if (enemy.atkTimer >= 0.95) {
-                    enemy.atkTimer = 0;
-                    targetCat.hp -= enemy.atk;
-                    addFloatText(targetCat.x, 135, `-${enemy.atk}`, "#dc2626");
-                }
-            } else if (distToCatTower <= enemy.range) {
-                enemy.atkTimer += dt;
-                if (enemy.atkTimer >= 1.0) {
-                    enemy.atkTimer = 0;
-                    catTowerHp = Math.max(0, catTowerHp - enemy.atk);
-                    addFloatText(CAT_TOWER_X, 105, `-${enemy.atk}`, "#dc2626");
-                }
-            } else {
-                enemy.x -= enemy.speed * dt;
-            }
-        });
-
-        // 清理陣亡單位並發放擊殺賞金
-        cats = cats.filter(c => c.hp > 0);
-        const aliveEnemies = [];
-        for (const e of enemies) {
-            if (e.hp > 0) {
-                aliveEnemies.push(e);
-            } else {
-                money = Math.min(maxMoney, money + e.reward);
-                addFloatText(e.x, 125, `+$${e.reward}`, "#ca8a04");
-            }
-        }
-        enemies = aliveEnemies;
-
-        // 浮動文字更新
-        floatTexts.forEach(ft => {
-            ft.y -= 28 * dt;
-            ft.life -= dt;
-        });
-        floatTexts = floatTexts.filter(ft => ft.life > 0);
-
-        updateHudUI();
-        checkTowerOutcome();
-    }
-
-    function checkTowerOutcome() {
-        if (enemyTowerHp <= 0) {
-            gamePaused = true;
-            const isFinal = stageIdx + 1 >= stages.length;
-            document.getElementById("modal-emoji").innerText = isFinal ? "🏆" : "🎉";
-            document.getElementById("modal-title").innerText = isFinal
-                ? "制霸全關卡！貓咪軍團統一 $s$ 域！"
-                : `攻陷【${stages[stageIdx].enemyTowerName}】！`;
-            document.getElementById("modal-desc").innerText = isFinal
-                ? "你邊解拉普拉斯轉換邊指揮貓咪軍團拆光了所有魔王堡，小考 3 穩穩過關！"
-                : "貓咪軍團大獲全勝！準備進軍下一章節的微積分戰場！";
-            document.getElementById("modal-action-btn").innerText = isFinal ? "🔄 重新從第 1 關挑戰" : "進軍下一關 ➡️";
-            document.getElementById("stage-modal").classList.remove("hidden");
-            MathJax.typesetPromise([document.getElementById("stage-modal")]);
-        } else if (catTowerHp <= 0) {
-            gamePaused = true;
-            document.getElementById("modal-emoji").innerText = "😿";
-            document.getElementById("modal-title").innerText = "貓咪城堡被攻破了！";
-            document.getElementById("modal-desc").innerText =
-                "敵軍太多擋不住啦！快速答對拉普拉斯題目賺取大量軍費，派出坦克貓與噴火龍貓反推回去！";
-            document.getElementById("modal-action-btn").innerText = "🔄 重整旗鼓再戰本關";
-            document.getElementById("stage-modal").classList.remove("hidden");
-        }
-    }
-
-    function handleModalAction() {
-        document.getElementById("stage-modal").classList.add("hidden");
-        if (enemyTowerHp <= 0) {
-            if (stageIdx + 1 >= stages.length) {
-                stageIdx = 0;
-            } else {
-                stageIdx++;
-            }
-        }
-        startStage(stageIdx);
-    }
-
-    function startStage(idx) {
-        stageIdx = idx;
-        const st = stages[stageIdx];
-        cats = [];
-        enemies = [];
-        floatTexts = [];
-        catTowerHp = catTowerMaxHp;
-        enemyTowerHp = st.enemyTowerHp;
-        enemyTowerMaxHp = st.enemyTowerHp;
-        money = 120 + stageIdx * 20;
-        walletLv = 1;
-        maxMoney = 300;
-        incomePerSec = 14;
-        cannonCharge = 30;
-        catCooldowns = [0, 0, 0, 0, 0];
-        enemySpawnTimer = 0.8;
-        stageDeck = shuffleArray(st.questions);
-        gamePaused = false;
-
-        document.getElementById("stage-hud").innerText = st.title;
-        document.getElementById("enemy-tower-name").innerText = st.enemyTowerName;
-        loadNextQuestion();
-        updateHudUI();
-    }
-
-    // ==================== 6. 戰場畫面繪製 (蠟筆小新春日部風) ====================
-    function renderBattle() {
-        ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-
-        // 藍天漸層
-        const sky = ctx.createLinearGradient(0, 0, 0, 185);
-        sky.addColorStop(0, "#7dd3fc");
-        sky.addColorStop(1, "#e0f2fe");
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, CANVAS_W, 185);
-
-        // 太陽
-        ctx.fillStyle = "#fde047";
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(480, 44, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // 遠景小山丘
-        ctx.fillStyle = "#86efac";
-        ctx.beginPath();
-        ctx.arc(260, 210, 120, Math.PI, 0);
-        ctx.arc(680, 215, 140, Math.PI, 0);
-        ctx.fill();
-        ctx.stroke();
-
-        // 草地跑道
-        ctx.fillStyle = "#22c55e";
-        ctx.fillRect(0, 182, CANVAS_W, 48);
-        ctx.beginPath();
-        ctx.moveTo(0, 182);
-        ctx.lineTo(CANVAS_W, 182);
-        ctx.stroke();
-
-        // 我方貓咪城堡 (左側)
-        drawTower(CAT_TOWER_X, 182, "#fef08a", "#ef4444", "🐱");
-        // 敵方魔王城堡 (右側)
-        drawTower(ENEMY_TOWER_X, 182, "#cbd5e1", "#7e22ce", "👿");
-
-        // 貓咪雷射砲光束
-        if (cannonBeamTimer > 0) {
-            ctx.save();
-            ctx.fillStyle = "rgba(56, 189, 248, 0.78)";
-            ctx.fillRect(CAT_TOWER_X + 20, 128, ENEMY_TOWER_X - CAT_TOWER_X - 20, 28);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(CAT_TOWER_X + 20, 137, ENEMY_TOWER_X - CAT_TOWER_X - 20, 10);
-            ctx.restore();
-        }
-
-        // 繪製我方貓咪
-        cats.forEach(c => {
-            const hop = Math.abs(Math.sin(c.bobPhase)) * 5;
-            drawUnit(c.x, 176 - hop, c.icon, c.hp, c.maxHp, "#22c55e", true);
-        });
-
-        // 繪製敵方怪物
-        enemies.forEach(e => {
-            const hop = Math.abs(Math.sin(e.bobPhase)) * 5;
-            drawUnit(e.x, 176 - hop, e.icon, e.hp, e.maxHp, "#ef4444", false);
-        });
-
-        // 浮動傷害/金幣文字
-        floatTexts.forEach(ft => {
-            ctx.font = "900 15px 'Noto Sans TC', sans-serif";
-            ctx.textAlign = "center";
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 4;
-            ctx.strokeText(ft.text, ft.x, ft.y);
-            ctx.fillStyle = ft.color;
-            ctx.fillText(ft.text, ft.x, ft.y);
-        });
-    }
-
-    function drawTower(x, groundY, bodyColor, roofColor, emblem) {
-        ctx.save();
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 3.5;
-
-        // 塔身
-        ctx.fillStyle = bodyColor;
-        ctx.fillRect(x - 36, groundY - 86, 72, 86);
-        ctx.strokeRect(x - 36, groundY - 86, 72, 86);
-
-        // 屋頂
-        ctx.fillStyle = roofColor;
-        ctx.beginPath();
-        ctx.moveTo(x - 44, groundY - 86);
-        ctx.lineTo(x, groundY - 118);
-        ctx.lineTo(x + 44, groundY - 86);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 徽章
-        ctx.font = "26px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(emblem, x, groundY - 34);
-        ctx.restore();
-    }
-
-    function drawUnit(x, y, icon, hp, maxHp, barColor, flipRight) {
-        ctx.save();
-        ctx.font = "34px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(icon, x, y);
-
-        // 迷你血條
-        const w = 34;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(x - w / 2, y - 38, w, 5);
-        ctx.fillStyle = barColor;
-        ctx.fillRect(x - w / 2, y - 38, w * Math.max(0, hp / maxHp), 5);
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(x - w / 2, y - 38, w, 5);
-        ctx.restore();
-    }
-
-    function updateHudUI() {
-        document.getElementById("money-hud").innerText = `💰 ${Math.floor(money)} / ${maxMoney}`;
-        document.getElementById("cat-tower-hp").innerText = `${Math.ceil(catTowerHp)} / ${catTowerMaxHp}`;
-        document.getElementById("enemy-tower-hp").innerText = `${Math.ceil(enemyTowerHp)} / ${enemyTowerMaxHp}`;
-
-        // 錢包按鈕
-        const wBtn = document.getElementById("wallet-btn");
-        if (walletLv >= 5) {
-            document.getElementById("wallet-lv-text").innerText = "錢包 MAX";
-            document.getElementById("wallet-cost-text").innerText = "已滿級";
-            wBtn.disabled = true;
-        } else {
-            const wCost = walletLv * 100;
-            document.getElementById("wallet-lv-text").innerText = `錢包 Lv.${walletLv}`;
-            document.getElementById("wallet-cost-text").innerText = `$${wCost}`;
-            wBtn.disabled = money < wCost;
-        }
-
-        // 出兵按鈕與冷卻
-        catCatalog.forEach((spec, idx) => {
-            const btn = document.getElementById(`unit-btn-${idx}`);
-            const mask = document.getElementById(`cd-${idx}`);
-            btn.disabled = money < spec.cost || catCooldowns[idx] > 0;
-            const pct = (catCooldowns[idx] / spec.cdMax) * 100;
-            mask.style.height = `${pct}%`;
-        });
-
-        // 貓咪砲
-        const cBtn = document.getElementById("cannon-btn");
-        cBtn.disabled = cannonCharge < 100;
-        document.getElementById("cannon-pct").innerText =
-            cannonCharge >= 100 ? "🔥 發射！" : `充能 ${Math.floor(cannonCharge)}%`;
-    }
-
-    // ==================== 7. 拉普拉斯答題賺錢邏輯 ====================
-    function loadNextQuestion() {
+    function loadQuestion() {
         answeredCurrent = false;
-        const st = stages[stageIdx];
+        const stage = stages[currentStageIdx];
+
         if (stageDeck.length === 0) {
-            stageDeck = shuffleArray(st.questions);
+            initStageDeck(currentStageIdx);
         }
         const qObj = stageDeck.pop();
 
-        // 選項隨機洗牌
-        const indexed = qObj.options.map((text, idx) => ({ text, isCorrect: idx === qObj.ans }));
-        const shuffled = shuffleArray(indexed);
-        currentShuffledAns = shuffled.findIndex(item => item.isCorrect);
+        const indexedOptions = qObj.options.map((text, idx) => ({
+            text,
+            isCorrect: idx === qObj.ans
+        }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+        currentShuffledAns = shuffledOptions.findIndex(item => item.isCorrect);
 
-        const reward = 130 + combo * 25;
-        document.getElementById("q-topic-badge").innerText = `${st.title.split("：")[0]}・${qObj.tag}`;
-        document.getElementById("combo-reward-text").innerText = `💡 答對 +$${reward} 軍費（連擊 ${combo}）`;
-        document.getElementById("question-text").innerHTML = qObj.q;
+        renderStageDots();
+        document.getElementById("stage-label").innerText = stage.stageName.split("・")[0];
+        document.getElementById("monster-name").innerText = stage.monsterName;
+        document.getElementById("monster-avatar").innerText = stage.monsterAvatar;
+        document.getElementById("combo-badge").innerText = `⚡ ${combo} 連擊`;
 
-        const container = document.getElementById("options-container");
-        container.innerHTML = "";
-        shuffled.forEach((opt, idx) => {
+        updateHpUI();
+
+        document.getElementById("question-text").innerHTML = `
+            <span class="q-tag">${stage.stageName}・${qObj.tag}</span><br>
+            ${qObj.q}
+        `;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        shuffledOptions.forEach((optObj, idx) => {
             const btn = document.createElement("button");
-            btn.className = "opt-btn";
-            btn.innerHTML = `<span class="opt-key">${String.fromCharCode(65 + idx)}</span><span>${opt.text}</span>`;
-            btn.onclick = () => submitQuizAnswer(idx, btn, qObj.exp);
-            container.appendChild(btn);
+            btn.className = "option-btn";
+            btn.innerHTML = `<span class="opt-key">${String.fromCharCode(65 + idx)}</span><span>${optObj.text}</span>`;
+            btn.onclick = () => checkAnswer(idx, btn, qObj.exp);
+            optionsContainer.appendChild(btn);
         });
 
-        document.getElementById("feedback-strip").classList.add("hidden");
-        MathJax.typesetPromise([document.querySelector(".quiz-panel")]);
+        document.getElementById("feedback-box").style.display = "none";
+        MathJax.typesetPromise();
     }
 
-    function submitQuizAnswer(selectedIdx, btnEl, exp) {
+    function checkAnswer(selectedIdx, btnElement, explanation) {
         if (answeredCurrent) return;
         answeredCurrent = true;
 
-        const buttons = document.querySelectorAll(".opt-btn");
+        const stage = stages[currentStageIdx];
+        const buttons = document.querySelectorAll(".option-btn");
         buttons.forEach(b => (b.disabled = true));
 
-        const msgEl = document.getElementById("feedback-msg");
         if (selectedIdx === currentShuffledAns) {
-            const reward = 130 + combo * 25;
-            combo++;
-            money = Math.min(maxMoney, money + reward);
-            cannonCharge = Math.min(100, cannonCharge + 25);
-            btnEl.classList.add("correct");
-            addFloatText(CAT_TOWER_X, 85, `+$${reward} 軍費!`, "#16a34a");
-            msgEl.innerHTML = `<strong style="color:#15803d;">✅ 答對！獲得 $${reward} 軍費 & 雷射充能 +25%！</strong> ${exp}`;
+            combo += 1;
+            const baseDmg = 50;
+            const bonusDmg = combo >= 2 ? Math.min(30, (combo - 1) * 10) : 0;
+            const totalDmg = baseDmg + bonusDmg;
+
+            btnElement.classList.add("correct");
+            monsterHp = Math.max(0, monsterHp - totalDmg);
+            triggerShake("monster-avatar");
+            spawnFloatText("monster-box", `-${totalDmg} HP`, "#16a34a");
+
+            const comboMsg = bonusDmg > 0 ? `（含 ${combo} 連擊加成 +${bonusDmg}！）` : "";
+            document.getElementById("feedback-text").innerHTML =
+                `<span style="color: #15803d; font-weight: 900;">💥 動感光束命中！對 ${stage.monsterName} 造成 ${totalDmg} 點傷害${comboMsg}</span><br><br>${explanation}`;
         } else {
             combo = 0;
-            btnEl.classList.add("wrong");
+            const dmgToHero = 25;
+            btnElement.classList.add("wrong");
             buttons[currentShuffledAns].classList.add("correct");
-            msgEl.innerHTML = `<strong style="color:#dc2626;">❌ 答錯無軍費！</strong> ${exp}`;
+            heroHp = Math.max(0, heroHp - dmgToHero);
+            triggerShake("hero-avatar");
+            spawnFloatText("hero-box", `-${dmgToHero} HP`, "#dc2626");
+
+            document.getElementById("feedback-text").innerHTML =
+                `<span style="color: #dc2626; font-weight: 900;">😭 嗚哇～算錯被反擊！受到 ${dmgToHero} 點傷害（怪物血量未減少，請繼續加油！）</span><br><br>${explanation}`;
         }
 
-        updateHudUI();
-        document.getElementById("feedback-strip").classList.remove("hidden");
-        MathJax.typesetPromise([document.getElementById("feedback-strip")]);
+        document.getElementById("combo-badge").innerText = `⚡ ${combo} 連擊`;
+        updateHpUI();
+
+        const nextBtn = document.getElementById("next-btn");
+        if (heroHp <= 0) {
+            nextBtn.innerText = "查看戰果 💀";
+        } else if (monsterHp <= 0 && currentStageIdx + 1 >= stages.length) {
+            nextBtn.innerText = "迎接通關榮耀 🏆";
+        } else if (monsterHp <= 0) {
+            nextBtn.innerText = "討伐成功！前往下一關 ➡️";
+        } else {
+            nextBtn.innerText = "繼續攻擊同一隻怪物 ⚔️";
+        }
+
+        document.getElementById("feedback-box").style.display = "block";
+        MathJax.typesetPromise([document.getElementById("feedback-box")]);
     }
 
-    // 鍵盤快捷鍵：A/B/C/D 作答、Enter 下一題、1~5 快速派貓
-    document.addEventListener("keydown", e => {
-        if (gamePaused) return;
-        const k = e.key.toLowerCase();
-        const ansMap = { a: 0, b: 1, c: 2, d: 3 };
-        const catMap = { "1": 0, "2": 1, "3": 2, "4": 3, "5": 4 };
+    function nextTurn() {
+        if (heroHp <= 0) {
+            saveBestRecord(currentStageIdx);
+            showEndScreen(false);
+            return;
+        }
 
-        if (!answeredCurrent && k in ansMap) {
-            const btns = document.querySelectorAll(".opt-btn");
-            if (btns[ansMap[k]]) btns[ansMap[k]].click();
+        if (monsterHp <= 0) {
+            currentStageIdx++;
+            saveBestRecord(currentStageIdx);
+
+            if (currentStageIdx >= stages.length) {
+                showEndScreen(true);
+                return;
+            }
+
+            turnInStage = 0;
+            monsterHp = stages[currentStageIdx].maxHp;
+            initStageDeck(currentStageIdx);
+            heroHp = Math.min(HERO_MAX_HP, heroHp + 20);
+            spawnFloatText("hero-box", "+20 HP 巧克力餅乾", "#0284c7");
+        } else {
+            turnInStage++;
+        }
+
+        loadQuestion();
+    }
+
+    function updateHpUI() {
+        const stage = stages[currentStageIdx];
+        document.getElementById("hero-hp-bar").style.width = `${(heroHp / HERO_MAX_HP) * 100}%`;
+        document.getElementById("hero-hp-text").innerText = `HP: ${heroHp} / ${HERO_MAX_HP}`;
+
+        const monsterPct = Math.max(0, (monsterHp / stage.maxHp) * 100);
+        document.getElementById("monster-hp-bar").style.width = `${monsterPct}%`;
+        document.getElementById("monster-hp-text").innerText = `HP: ${monsterHp} / ${stage.maxHp}`;
+    }
+
+    function triggerShake(elementId) {
+        const el = document.getElementById(elementId);
+        el.classList.remove("shake");
+        void el.offsetWidth;
+        el.classList.add("shake");
+    }
+
+    function showEndScreen(isWin) {
+        document.getElementById("battle-screen").classList.add("hidden");
+        const endScreen = document.getElementById("end-screen");
+        endScreen.classList.remove("hidden");
+
+        if (isWin) {
+            document.getElementById("end-emoji").innerText = "🏆";
+            document.getElementById("end-title").innerText = "春日部大勝利！成功討伐極點大魔王！";
+            document.getElementById("end-desc").innerText =
+                "你靠實力把每一隻怪物血量都打到歸零，動感超人都要對你比讚了！小考 3 一定沒問題！";
+            document.getElementById("end-stats").innerText = `剩餘血量：${heroHp} HP｜最終連擊：${combo}`;
+        } else {
+            document.getElementById("end-emoji").innerText = "😭";
+            document.getElementById("end-title").innerText = "挑戰失敗，被青椒與微分夾擊了！";
+            document.getElementById("end-desc").innerText =
+                "別氣餒！點開右上角的「小新錦囊」確認公式，留意正負號與平移規則，再挑戰一次吧！";
+            document.getElementById("end-stats").innerText = `抵達關卡：第 ${currentStageIdx + 1} / ${stages.length} 關`;
+        }
+        MathJax.typesetPromise([endScreen]);
+    }
+
+    function restartGame() {
+        currentStageIdx = 0;
+        turnInStage = 0;
+        heroHp = HERO_MAX_HP;
+        monsterHp = stages[0].maxHp;
+        combo = 0;
+        initStageDeck(0);
+        document.getElementById("end-screen").classList.add("hidden");
+        document.getElementById("battle-screen").classList.remove("hidden");
+        loadQuestion();
+    }
+
+    document.addEventListener("keydown", (e) => {
+        if (!document.getElementById("end-screen").classList.contains("hidden")) return;
+        const key = e.key.toLowerCase();
+        const keyMap = { a: 0, "1": 0, b: 1, "2": 1, c: 2, "3": 2, d: 3, "4": 3 };
+        if (!answeredCurrent && key in keyMap) {
+            const buttons = document.querySelectorAll(".option-btn");
+            if (buttons[keyMap[key]]) buttons[keyMap[key]].click();
         } else if (answeredCurrent && (e.key === "Enter" || e.key === " ")) {
             e.preventDefault();
-            loadNextQuestion();
-        } else if (k in catMap) {
-            spawnCat(catMap[k]);
+            document.getElementById("next-btn").click();
         }
     });
 
-    // 啟動遊戲
-    startStage(0);
-    requestAnimationFrame(gameLoop);
+    loadBestRecord();
+    initStageDeck(0);
+    window.onload = loadQuestion;
 </script>
 
 </body>

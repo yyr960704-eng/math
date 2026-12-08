@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>s 域大冒險：拉普拉斯打怪闖關</title>
+    <!-- 引入 MathJax 渲染漂亮數學公式 -->
+    <script>
+        MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <style>
+        :root {
+            --bg-color: #1a1b26;
+            --card-bg: #24283b;
+            --text-main: #c0caf5;
+            --text-muted: #565f89;
+            --accent: #7aa2f7;
+            --hp-green: #9ece6a;
+            --hp-red: #f7768e;
+            --gold: #e0af68;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .game-container {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 750px;
+            padding: 25px;
+            border: 1px solid #414868;
+        }
+        header {
+            text-align: center;
+            border-bottom: 2px solid #414868;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        header h1 { margin: 0; color: var(--accent); font-size: 1.8rem; }
+        header p { margin: 5px 0 0; color: var(--text-muted); font-size: 0.9rem; }
+        
+        /* 戰鬥狀態區 */
+        .battle-arena {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1f2335;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .combatant { width: 42%; text-align: center; }
+        .avatar { font-size: 4rem; margin-bottom: 10px; transition: transform 0.2s; display: inline-block; }
+        .shake { animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+        .hp-bar-bg {
+            background: #414868;
+            height: 14px;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .hp-bar-fill {
+            height: 100%;
+            background: var(--hp-green);
+            transition: width 0.4s ease;
+        }
+        .monster-hp { background: var(--hp-red); }
+        .stage-badge {
+            background: var(--gold);
+            color: #1a1b26;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        /* 題目與選項區 */
+        .question-box {
+            background: #292e42;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+        button.option-btn {
+            background: #3b4261;
+            color: var(--text-main);
+            border: 2px solid #565f89;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        button.option-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: #414868;
+            transform: translateY(-2px);
+        }
+        button.option-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+        button.correct { background: #2e4b3e !important; border-color: var(--hp-green) !important; }
+        button.wrong { background: #592e39 !important; border-color: var(--hp-red) !important; }
+
+        /* 解析與控制按鈕 */
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #1f2335;
+            border-left: 4px solid var(--accent);
+            display: none;
+        }
+        .action-btn {
+            background: var(--accent);
+            color: #1a1b26;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+        .action-btn:hover { opacity: 0.9; }
+        .hidden { display: none; }
+        .formula-hint-btn {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+        .cheat-sheet {
+            background: #1a1b26;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            border: 1px dashed var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <header>
+        <h1>⚔️ $s$ 域大冒險：拉普拉斯討伐戰</h1>
+        <p>工程數學(一) 第3章｜把微分方程搬到 $s$ 域擊敗怪物！</p>
+        <button class="formula-hint-btn" onclick="toggleCheatSheet()">📜 打開考試附表 (錦囊)</button>
+        <div id="cheat-sheet" class="cheat-sheet hidden">
+            <strong>基本轉換表：</strong><br>
+            • $\mathcal{L}\{1\} = \frac{1}{s}$ &nbsp;|&nbsp; $\mathcal{L}\{t^n\} = \frac{n!}{s^{n+1}}$ &nbsp;|&nbsp; $\mathcal{L}\{e^{at}\} = \frac{1}{s-a}$<br>
+            • $\mathcal{L}\{\sin\omega t\} = \frac{\omega}{s^2+\omega^2}$ &nbsp;|&nbsp; $\mathcal{L}\{\cos\omega t\} = \frac{s}{s^2+\omega^2}$<br>
+            • <strong>第一平移：</strong> $\mathcal{L}\{e^{at}f(t)\} = F(s-a)$<br>
+            • <strong>微分定理：</strong> $\mathcal{L}\{f'(t)\} = sF(s)-f(0)$ &nbsp;|&nbsp; $\mathcal{L}\{f''(t)\} = s^2F(s)-sf(0)-f'(0)$<br>
+            • <strong>第二平移：</strong> $\mathcal{L}\{f(t-a)u(t-a)\} = e^{-as}F(s)$ &nbsp;|&nbsp; $\mathcal{L}\{\delta(t-a)\} = e^{-as}$<br>
+            • <strong>初值定理：</strong> $f(0^+) = \lim_{s\to\infty} sF(s)$
+        </div>
+    </header>
+
+    <!-- 戰鬥畫面 -->
+    <div id="battle-screen">
+        <div class="battle-arena">
+            <div class="combatant">
+                <div class="avatar" id="hero-avatar">🧑‍🔧</div>
+                <div><strong>工程師勇者</strong></div>
+                <div class="hp-bar-bg"><div class="hp-bar-fill" id="hero-hp-bar" style="width: 100%;"></div></div>
+                <small id="hero-hp-text">HP: 100 / 100</small>
+            </div>
+
+            <div style="text-align: center;">
+                <span class="stage-badge" id="stage-label">第 1 關</span>
+                <div style="font-size: 1.5rem; margin: 10px 0;">VS</div>
+            </div>
+
+            <div class="combatant">
+                <div class="avatar" id="monster-avatar">👾</div>
+                <div><strong id="monster-name">積分史萊姆</strong></div>
+                <div class="hp-bar-bg"><div class="hp-bar-fill monster-hp" id="monster-hp-bar" style="width: 100%;"></div></div>
+                <small id="monster-hp-text">HP: 100 / 100</small>
+            </div>
+        </div>
+
+        <div class="question-box" id="question-text">載入題目中...</div>
+        <div class="options-grid" id="options-container"></div>
+
+        <div class="feedback-box" id="feedback-box">
+            <div id="feedback-text"></div>
+            <button class="action-btn" id="next-btn" onclick="nextQuestion()">繼續前進 ➡️</button>
+        </div>
+    </div>
+
+    <!-- 結局畫面 -->
+    <div id="end-screen" class="hidden" style="text-align: center; padding: 30px 10px;">
+        <div style="font-size: 5rem;" id="end-emoji">🏆</div>
+        <h2 id="end-title">恭喜通關！</h2>
+        <p id="end-desc"></p>
+        <button class="action-btn" onclick="restartGame()">🔄 重新挑戰</button>
+    </div>
+</div>
+
+<script>
+    // 題庫完全依據第3章講義 Part I ~ Part III 設計
+    const stages = [
+        {
+            stageName: "第 1 關：定義與加權窗",
+            monsterName: "發散史萊姆",
+            monsterAvatar: "🟢",
+            maxHp: 100,
+            questions: [
+                {
+                    q: "拉普拉斯轉換定義為 $F(s) = \\int_0^\\infty e^{-st}f(t)dt$。關於參數 $s$ 的物理與數學意義，下列何者正確？",
+                    options: [
+                        "$s$ 越大，$e^{-st}$ 衰減越快，只看得到 $f(t)$ 的「早期」行為",
+                        "$s$ 越大，$e^{-st}$ 衰減越慢，主要看 $f(t)$ 的「穩態」行為",
+                        "$s$ 必須小於 $0$ 積分才會收斂",
+                        "轉換後的結果 $F(s)$ 仍然會包含時間變數 $t$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>$e^{-st}$ 就像一扇加權窗，$s$ 越大衰減越快，窗越窄，只看得到 $t$ 很小時的早期行為（這也是初值定理取 $s\\to\\infty$ 的原因）。"
+                },
+                {
+                    q: "求 $\\mathcal{L}\\{e^{-4t}\\}$ 與其成立範圍（最常考的符號陷阱！）：",
+                    options: [
+                        "$\\frac{1}{s-4}, \\quad s > 4$",
+                        "$\\frac{1}{s+4}, \\quad s > -4$",
+                        "$\\frac{1}{s+4}, \\quad s > 4$",
+                        "$\\frac{-4}{s+4}, \\quad s > 0$"
+                    ],
+                    ans: 1,
+                    exp: "<strong>解析：</strong>公式為 $\\mathcal{L}\\{e^{at}\\} = \\frac{1}{s-a} \\ (s>a)$。代入 $a = -4$，分母為 $s - (-4) = s+4$，範圍為 $s > -4$。"
+                }
+            ]
+        },
+        {
+            stageName: "第 2 關：基本表與恆等式",
+            monsterName: "三角蝙蝠",
+            monsterAvatar: "🦇",
+            maxHp: 100,
+            questions: [
+                {
+                    q: "求 $\\mathcal{L}\\{3t^2 - 2e^{-t} + 5\\cos 2t\\}$ 之結果：",
+                    options: [
+                        "$\\frac{3}{s^3} - \\frac{2}{s+1} + \\frac{10}{s^2+4}$",
+                        "$\\frac{6}{s^3} - \\frac{2}{s+1} + \\frac{5s}{s^2+4}$",
+                        "$\\frac{6}{s^2} - \\frac{2}{s-1} + \\frac{5s}{s^2+4}$",
+                        "$\\frac{6}{s^3} - \\frac{2}{s+1} + \\frac{10}{s^2+2}$"
+                    ],
+                    ans: 1,
+                    exp: "<strong>解析：</strong>$t^2 \\leftrightarrow \\frac{2!}{s^3} = \\frac{2}{s^3}$，乘上 3 得 $\\frac{6}{s^3}$；$\\cos 2t$ 的分子是 $s$ 不是 $\\omega$！用初值定理驗算：$\\lim_{s\\to\\infty} sF(s) = 0 - 2 + 5 = 3 = f(0)$。"
+                },
+                {
+                    q: "遇到乘積 $\\mathcal{L}\\{\\sin^2 t\\}$ 時，該如何處理？",
+                    options: [
+                        "直接相乘：$\\left(\\frac{1}{s^2+1}\\right)^2$",
+                        "先用半角公式拆成 $\\frac{1 - \\cos 2t}{2}$，再逐項查表",
+                        "使用第一平移定理將 $s$ 換成 $s-1$",
+                        "此函數不是指數階，不存在拉普拉斯轉換"
+                    ],
+                    ans: 1,
+                    exp: "<strong>解析：</strong>拉普拉斯轉換<strong>沒有</strong>乘積公式（$\\mathcal{L}\\{fg\\} \\neq FG$）！必須先用三角恆等式 $\\sin^2 t = \\frac{1-\\cos 2t}{2}$ 拆成加減再查表。"
+                }
+            ]
+        },
+        {
+            stageName: "第 3 關：第一平移與配方法",
+            monsterName: "阻尼石像鬼",
+            monsterAvatar: "🗿",
+            maxHp: 100,
+            questions: [
+                {
+                    q: "求正向轉換 $\\mathcal{L}\\{e^{-2t}\\cos 3t\\}$：",
+                    options: [
+                        "$\\frac{s}{(s+2)^2 + 9}$",
+                        "$\\frac{s+2}{(s+2)^2 + 9}$",
+                        "$\\frac{3}{(s+2)^2 + 9}$",
+                        "$\\frac{s-2}{(s-2)^2 + 9}$"
+                    ],
+                    ans: 1,
+                    exp: "<strong>解析：</strong>第一平移定理 $\\mathcal{L}\\{e^{at}f(t)\\} = F(s-a)$。這裡 $a=-2$，所以<strong>每一個 $s$</strong> 都要換成 $s+2$，包含分子的 $s$ 也要變成 $(s+2)$！"
+                },
+                {
+                    q: "求反轉換 $\\mathcal{L}^{-1}\\left\\{\\frac{s+3}{s^2+2s+5}\\right\\}$（小心常見計算陷阱！）：",
+                    options: [
+                        "$e^{-t}(\\cos 2t + 3\\sin 2t)$",
+                        "$e^{-t}(\\cos 2t + 2\\sin 2t)$",
+                        "$e^{-t}(\\cos 2t + \\sin 2t)$",
+                        "$e^{t}(\\cos 2t + \\sin 2t)$"
+                    ],
+                    ans: 2,
+                    exp: "<strong>解析：</strong>分母配方為 $(s+1)^2 + 4$，故 $a=-1, \\omega=2$。分子拆成 $(s+1) + 2 = (s+1) + 1\\cdot 2$，常數項除以 $\\omega=2$ 後係數為 $1$，所以是 $e^{-t}(\\cos 2t + \\sin 2t)$。"
+                }
+            ]
+        },
+        {
+            stageName: "第 4 關：微分定理與部分分式",
+            monsterName: "初值九頭蛇",
+            monsterAvatar: "🐉",
+            maxHp: 100,
+            questions: [
+                {
+                    q: "利用微分定理將初值問題 $y' + 4y = 0, \\ y(0) = 5$ 轉換到 $s$ 域，下列哪條代數方程正確？",
+                    options: [
+                        "$(sY - 5) + 4Y = 0$",
+                        "$(sY + 5) + 4Y = 0$",
+                        "$s^2Y - 5s + 4Y = 0$",
+                        "$(s + 4)Y = \\frac{5}{s}$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>根據微分定理 $\\mathcal{L}\\{y'\\} = sY(s) - y(0)$，初始條件 $y(0)=5$ 在第一步就直接代進來了！"
+                },
+                {
+                    q: "用遮蓋法求 $\\mathcal{L}^{-1}\\left\\{\\frac{2s+1}{s(s+1)(s+2)}\\right\\} = \\frac{A}{s} + \\frac{B}{s+1} + \\frac{C}{s+2}$ 中的係數 $B$：",
+                    options: [
+                        "$B = \\frac{1}{2}$",
+                        "$B = 1$",
+                        "$B = -1$",
+                        "$B = -\\frac{3}{2}$"
+                    ],
+                    ans: 1,
+                    exp: "<strong>解析：</strong>遮住分母的 $(s+1)$，將 $s = -1$ 代入其餘部分：$B = \\frac{2(-1)+1}{(-1)(-1+2)} = \\frac{-1}{-1} = 1$。"
+                }
+            ]
+        },
+        {
+            stageName: "第 5 關：步階、脈衝與轉移函數",
+            monsterName: "極點大魔王",
+            monsterAvatar: "👹",
+            maxHp: 150,
+            questions: [
+                {
+                    q: "求含有單位步階函數的轉換 $\\mathcal{L}\\{t \\, u(t-2)\\}$（注意第二形式！）：",
+                    options: [
+                        "$\\frac{e^{-2s}}{s^2}$",
+                        "$e^{-2s}\\left(\\frac{1}{s^2} + \\frac{2}{s}\\right)$",
+                        "$e^{-2s}\\left(\\frac{1}{s^2} - \\frac{2}{s}\\right)$",
+                        "$\\frac{e^{2s}}{s^2}$"
+                    ],
+                    ans: 1,
+                    exp: "<strong>解析：</strong>使用第二平移第二形式 $\\mathcal{L}\\{g(t)u(t-a)\\} = e^{-as}\\mathcal{L}\\{g(t+a)\\}$。這裡 $g(t)=t$，平移後 $g(t+2) = t+2$，轉換得 $e^{-2s}(\\frac{1}{s^2}+\\frac{2}{s})$。"
+                },
+                {
+                    q: "靜止的無阻尼系統 $y'' + 9y = 3\\delta(t-\\pi)$ 在 $t=\\pi$ 被脈衝敲擊一下，其在 $s$ 域的解 $Y(s)$ 為何？",
+                    options: [
+                        "$Y(s) = \\frac{3}{s^2+9}$",
+                        "$Y(s) = \\frac{3e^{-\\pi s}}{s(s^2+9)}$",
+                        "$Y(s) = \\frac{3e^{-\\pi s}}{s^2+9}$",
+                        "$Y(s) = \\frac{e^{-3s}}{s^2+9}$"
+                    ],
+                    ans: 2,
+                    exp: "<strong>解析：</strong>脈衝函數的轉換為 $\\mathcal{L}\\{\\delta(t-a)\\} = e^{-as}$，因此右邊為 $3e^{-\\pi s}$，移項即得 $Y(s) = \\frac{3e^{-\\pi s}}{s^2+9}$。"
+                },
+                {
+                    q: "系統轉移函數為 $H(s) = \\frac{10}{s^2+2s+10}$，關於此系統的極點與穩定性，下列敘述何者正確？",
+                    options: [
+                        "極點在 $-1 \\pm 3i$（左半平面），系統穩定，單位步階穩態值 $H(0) = 1$",
+                        "極點在 $+1 \\pm 3i$（右半平面），系統會指數發散不穩定",
+                        "極點在 $\\pm 3i$（虛軸上），系統做等幅振盪",
+                        "極點在 $-1, -10$，為過阻尼穩定系統"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>分母配方 $(s+1)^2 + 9 = 0 \\Rightarrow s = -1 \\pm 3i$，實部為負（左半平面）故穩定；由終值定理，單位步階輸入的穩態值為 $H(0) = \\frac{10}{10} = 1$！"
+                }
+            ]
+        }
+    ];
+
+    let currentStageIdx = 0;
+    let currentQIdx = 0;
+    let heroHp = 100;
+    let monsterHp = 100;
+
+    function toggleCheatSheet() {
+        const sheet = document.getElementById('cheat-sheet');
+        sheet.classList.toggle('hidden');
+        MathJax.typesetPromise([sheet]);
+    }
+
+    function loadQuestion() {
+        const stage = stages[currentStageIdx];
+        const qObj = stage.questions[currentQIdx];
+
+        // 更新怪物資訊
+        document.getElementById('stage-label').innerText = stage.stageName;
+        document.getElementById('monster-name').innerText = stage.monsterName;
+        document.getElementById('monster-avatar').innerText = stage.monsterAvatar;
+        
+        updateHpUI();
+
+        // 顯示題目
+        document.getElementById('question-text').innerHTML = `<strong>【任務 ${currentQIdx + 1}/${stage.questions.length}】</strong><br>${qObj.q}`;
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        
+        qObj.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `${String.fromCharCode(65 + idx)}. ${opt}`;
+            btn.onclick = () => checkAnswer(idx, btn);
+            optionsContainer.appendChild(btn);
+        });
+
+        document.getElementById('feedback-box').style.display = 'none';
+        MathJax.typesetPromise();
+    }
+
+    function checkAnswer(selectedIdx, btnElement) {
+        const stage = stages[currentStageIdx];
+        const qObj = stage.questions[currentQIdx];
+        const buttons = document.querySelectorAll('.option-btn');
+        
+        buttons.forEach(b => b.disabled = true);
+
+        const damagePerQuestion = Math.ceil(stage.maxHp / stage.questions.length);
+
+        if (selectedIdx === qObj.ans) {
+            btnElement.classList.add('correct');
+            monsterHp = Math.max(0, monsterHp - damagePerQuestion);
+            triggerShake('monster-avatar');
+            document.getElementById('feedback-text').innerHTML = `<span style="color: var(--hp-green); font-weight: bold;">⚔️ 命中弱點！對 ${stage.monsterName} 造成 ${damagePerQuestion} 點傷害！</span><br><br>${qObj.exp}`;
+        } else {
+            btnElement.classList.add('wrong');
+            buttons[qObj.ans].classList.add('correct');
+            heroHp = Math.max(0, heroHp - 25);
+            triggerShake('hero-avatar');
+            document.getElementById('feedback-text').innerHTML = `<span style="color: var(--hp-red); font-weight: bold;">💥 算錯被反擊！受到 25 點傷害！</span><br><br>${qObj.exp}`;
+        }
+
+        updateHpUI();
+        document.getElementById('feedback-box').style.display = 'block';
+        MathJax.typesetPromise([document.getElementById('feedback-box')]);
+    }
+
+    function nextQuestion() {
+        if (heroHp <= 0) {
+            showEndScreen(false);
+            return;
+        }
+
+        const stage = stages[currentStageIdx];
+        currentQIdx++;
+
+        if (currentQIdx >= stage.questions.length) {
+            // 進入下一關
+            currentStageIdx++;
+            currentQIdx = 0;
+            if (currentStageIdx >= stages.length) {
+                showEndScreen(true);
+                return;
+            }
+            monsterHp = stages[currentStageIdx].maxHp;
+            // 過關小回血
+            heroHp = Math.min(100, heroHp + 20);
+        }
+
+        loadQuestion();
+    }
+
+    function updateHpUI() {
+        const stage = stages[currentStageIdx];
+        document.getElementById('hero-hp-bar').style.width = `${heroHp}%`;
+        document.getElementById('hero-hp-text').innerText = `HP: ${heroHp} / 100`;
+
+        const monsterPct = (monsterHp / stage.maxHp) * 100;
+        document.getElementById('monster-hp-bar').style.width = `${monsterPct}%`;
+        document.getElementById('monster-hp-text').innerText = `HP: ${monsterHp} / ${stage.maxHp}`;
+    }
+
+    function triggerShake(elementId) {
+        const el = document.getElementById(elementId);
+        el.classList.remove('shake');
+        void el.offsetWidth; // 觸發重繪
+        el.classList.add('shake');
+    }
+
+    function showEndScreen(isWin) {
+        document.getElementById('battle-screen').classList.add('hidden');
+        const endScreen = document.getElementById('end-screen');
+        endScreen.classList.remove('hidden');
+
+        if (isWin) {
+            document.getElementById('end-emoji').innerText = "🏆";
+            document.getElementById('end-title').innerText = "恭喜通關！制霸 $s$ 域！";
+            document.getElementById('end-desc').innerText = `你成功擊敗了所有拉普拉斯怪物，剩餘血量 ${heroHp} HP！準備好迎接小考 3 了！`;
+        } else {
+            document.getElementById('end-emoji').innerText = "💀";
+            document.getElementById('end-title').innerText = "挑戰失敗，被發散在時域了...";
+            document.getElementById('end-desc').innerText = "別灰心！打開上方的「考試附表錦囊」，注意正負號與配方法，再挑戰一次吧！";
+        }
+        MathJax.typesetPromise([endScreen]);
+    }
+
+    function restartGame() {
+        currentStageIdx = 0;
+        currentQIdx = 0;
+        heroHp = 100;
+        monsterHp = stages[0].maxHp;
+        document.getElementById('end-screen').classList.add('hidden');
+        document.getElementById('battle-screen').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    // 啟動遊戲
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>s 域大冒險：拉普拉斯討伐戰 v2.0</title>
+    <title>s 域大冒險：拉普拉斯討伐戰 v3.0</title>
     <script>
         MathJax = {
             tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
@@ -16,7 +16,7 @@
             --bg-grad-1: #0f172a;
             --bg-grad-2: #1e1b4b;
             --card-bg: rgba(30, 41, 59, 0.88);
-            --panel-bg: rgba(15, 23, 42, 0.72);
+            --panel-bg: rgba(15, 23, 42, 0.75);
             --border-subtle: rgba(148, 163, 184, 0.18);
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
@@ -54,17 +54,6 @@
             overflow: hidden;
         }
 
-        .game-container::before {
-            content: "";
-            position: absolute;
-            top: -120px;
-            right: -120px;
-            width: 280px;
-            height: 280px;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 70%);
-            pointer-events: none;
-        }
-
         header {
             display: flex;
             flex-wrap: wrap;
@@ -78,11 +67,10 @@
 
         .title-group h1 {
             margin: 0;
-            font-size: 1.65rem;
+            font-size: 1.6rem;
             background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: 0.5px;
         }
 
         .title-group p {
@@ -120,10 +108,7 @@
             transition: all 0.2s;
         }
 
-        .formula-hint-btn:hover {
-            background: rgba(56, 189, 248, 0.22);
-            transform: translateY(-1px);
-        }
+        .formula-hint-btn:hover { background: rgba(56, 189, 248, 0.22); }
 
         .cheat-sheet {
             background: var(--panel-bg);
@@ -135,10 +120,7 @@
             border: 1px solid rgba(251, 191, 36, 0.35);
         }
 
-        /* 關卡進度條 */
-        .progress-wrapper {
-            margin-bottom: 18px;
-        }
+        .progress-wrapper { margin-bottom: 18px; }
 
         .progress-meta {
             display: flex;
@@ -167,7 +149,6 @@
             box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
         }
 
-        /* 戰鬥區 */
         .battle-arena {
             display: flex;
             justify-content: space-between;
@@ -191,7 +172,6 @@
             margin-bottom: 8px;
             display: inline-block;
             filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
-            transition: transform 0.25s ease;
         }
 
         .combatant.hero .avatar { animation: idleFloat 3s ease-in-out infinite; }
@@ -217,10 +197,11 @@
             left: 50%;
             transform: translateX(-50%);
             font-weight: 800;
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             pointer-events: none;
             animation: popUp 0.9s ease-out forwards;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+            text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+            white-space: nowrap;
         }
 
         @keyframes popUp {
@@ -244,14 +225,9 @@
             transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .monster-hp {
-            background: linear-gradient(90deg, #e11d48, var(--hp-red));
-        }
+        .monster-hp { background: linear-gradient(90deg, #e11d48, var(--hp-red)); }
 
-        .center-hud {
-            text-align: center;
-            width: 20%;
-        }
+        .center-hud { text-align: center; width: 20%; }
 
         .stage-badge {
             display: inline-block;
@@ -261,7 +237,6 @@
             padding: 4px 12px;
             border-radius: 999px;
             font-size: 0.78rem;
-            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.25);
         }
 
         .combo-pill {
@@ -276,7 +251,6 @@
             font-weight: 700;
         }
 
-        /* 題目與選項 */
         .question-box {
             background: var(--panel-bg);
             padding: 20px 22px;
@@ -344,7 +318,6 @@
             border-color: var(--accent);
             background: rgba(56, 189, 248, 0.14);
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
         }
 
         button.option-btn:disabled { cursor: not-allowed; opacity: 0.72; }
@@ -361,7 +334,6 @@
             opacity: 1 !important;
         }
 
-        /* 解析區 */
         .feedback-box {
             margin-top: 18px;
             padding: 16px 18px;
@@ -387,14 +359,9 @@
             margin-top: 14px;
             width: 100%;
             transition: transform 0.15s, filter 0.2s;
-            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
         }
 
-        .action-btn:hover {
-            filter: brightness(1.08);
-            transform: translateY(-1px);
-        }
-
+        .action-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
         .hidden { display: none; }
 
         .shortcut-tip {
@@ -411,7 +378,7 @@
     <header>
         <div class="title-group">
             <h1>⚔️ $s$ 域大冒險：拉普拉斯討伐戰</h1>
-            <p>工程數學(一) 第3章｜7 大關卡・16 題精選實戰</p>
+            <p>工程數學(一) 第3章｜打光怪物血量才能推進下一關！</p>
         </div>
         <div class="header-actions">
             <span class="best-badge" id="best-record">🏆 最高紀錄：第 0/7 關</span>
@@ -432,7 +399,7 @@
     <div class="progress-wrapper">
         <div class="progress-meta">
             <span id="progress-stage-text">關卡進度：1 / 7</span>
-            <span id="progress-q-text">總題目：1 / 16</span>
+            <span id="progress-q-text">本關第 1 回合</span>
         </div>
         <div class="stage-dots" id="stage-dots"></div>
     </div>
@@ -465,10 +432,10 @@
 
         <div class="feedback-box" id="feedback-box">
             <div id="feedback-text"></div>
-            <button class="action-btn" id="next-btn" onclick="nextQuestion()">繼續前進 ➡️</button>
+            <button class="action-btn" id="next-btn" onclick="nextTurn()">繼續戰鬥 ➡️</button>
         </div>
 
-        <div class="shortcut-tip">💡 快捷鍵：按 <b>A / B / C / D</b> 選答案，按 <b>Enter</b> 下一題</div>
+        <div class="shortcut-tip">💡 快捷鍵：按 <b>A / B / C / D</b> 選答案，按 <b>Enter</b> 繼續｜選項每次自動隨機洗牌</div>
     </div>
 
     <div id="end-screen" class="hidden" style="text-align: center; padding: 34px 14px;">
@@ -481,6 +448,7 @@
 </div>
 
 <script>
+    // 每關配置 4 題題庫，必須答對把怪物 HP 打到 0 才會過關！
     const stages = [
         {
             stageName: "第 1 關・定義與存在性",
@@ -490,7 +458,7 @@
             questions: [
                 {
                     tag: "定義與 $s$ 意義",
-                    q: "拉普拉斯轉換 $F(s) = \\int_0^\\infty e^{-st}f(t)dt$ 中，當 $s$ 變大時，加權核心 $e^{-st}$ 的行為與觀察重點為何？",
+                    q: "拉普拉斯轉換 $F(s) = \\int_0^\\infty e^{-st}f(t)dt$ 中，當 $s$ 變大時，加權核心 $e^{-st}$ 的行為為何？",
                     options: [
                         "衰減變快、窗變窄，只看得到 $f(t)$ 的「早期」行為",
                         "衰減變慢、窗變寬，只看得到 $t\\to\\infty$ 的穩態行為",
@@ -504,13 +472,37 @@
                     tag: "符號與收斂範圍",
                     q: "求 $\\mathcal{L}\\{e^{-4t}\\}$ 與其成立範圍：",
                     options: [
-                        "$\\frac{1}{s-4}, \\quad s > 4$",
                         "$\\frac{1}{s+4}, \\quad s > -4$",
+                        "$\\frac{1}{s-4}, \\quad s > 4$",
                         "$\\frac{1}{s+4}, \\quad s > 4$",
                         "$\\frac{1}{s-4}, \\quad s > -4$"
                     ],
-                    ans: 1,
+                    ans: 0,
                     exp: "<strong>解析：</strong>由 $\\mathcal{L}\\{e^{at}\\} = \\frac{1}{s-a} \\ (s>a)$ 代入 $a=-4$，得 $\\frac{1}{s-(-4)} = \\frac{1}{s+4}$，成立條件為 $s > -4$。"
+                },
+                {
+                    tag: "存在條件判別",
+                    q: "下列哪一個函數<strong>不存在</strong>拉普拉斯轉換（成長過快非指數階）？",
+                    options: [
+                        "$f(t) = e^{t^2}$",
+                        "$f(t) = t^5 e^{2t}$",
+                        "$f(t) = \\cos(e^t)$",
+                        "$f(t) = \\sinh 3t$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>$e^{t^2}$ 的成長速度比任何 $Me^{ct}$ 都快，瑕積分會發散；而 $\\cos(e^t)$ 雖然振盪快但有界（$\\le 1$），因此存在轉換。"
+                },
+                {
+                    tag: "由定義算分段函數",
+                    q: "設 $f(t) = \\begin{cases} 1, & 0 \\le t < 2 \\\\ 0, & t \\ge 2 \\end{cases}$，由定義 $\\int_0^\\infty e^{-st}f(t)dt$ 求得 $F(s)$ 為何？",
+                    options: [
+                        "$\\frac{1 - e^{-2s}}{s}$",
+                        "$\\frac{e^{-2s}}{s}$",
+                        "$\\frac{1 + e^{-2s}}{s}$",
+                        "$\\frac{1 - e^{2s}}{s}$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>積分上限只需算到 $2$：$\\int_0^2 e^{-st}dt = \\left[-\\frac{e^{-st}}{s}\\right]_0^2 = \\frac{1 - e^{-2s}}{s}$。"
                 }
             ]
         },
@@ -518,7 +510,7 @@
             stageName: "第 2 關・基本表與恆等式",
             monsterName: "三角蝙蝠",
             monsterAvatar: "🦇",
-            maxHp: 120,
+            maxHp: 100,
             questions: [
                 {
                     tag: "線性與基本表",
@@ -530,31 +522,43 @@
                         "$\\frac{4}{s^3} - \\frac{6s}{s^2+4} + \\frac{8}{s^2+4}$"
                     ],
                     ans: 0,
-                    exp: "<strong>解析：</strong>$\\mathcal{L}\\{t^2\\} = \\frac{2!}{s^3} = \\frac{2}{s^3}$ 乘 $2$ 得 $\\frac{4}{s^3}$；$\\sin 2t$ 分子是 $\\omega=2$（乘 $3$ 得 $6$），$\\cos 2t$ 分子是 $s$（乘 $4$ 得 $4s$）。"
+                    exp: "<strong>解析：</strong>$\\mathcal{L}\\{t^2\\} = \\frac{2!}{s^3}$ 乘 $2$ 得 $\\frac{4}{s^3}$；$\\sin 2t$ 分子是 $\\omega=2$（乘 $3$ 得 $6$），$\\cos 2t$ 分子是 $s$（乘 $4$ 得 $4s$）。"
                 },
                 {
                     tag: "三角恆等式",
-                    q: "求 $\\mathcal{L}\\{\\cos^2 3t\\}$ 的正確步驟與結果：",
+                    q: "求 $\\mathcal{L}\\{\\cos^2 3t\\}$ 的正確結果：",
                     options: [
-                        "直接平方得 $\\frac{s^2}{(s^2+9)^2}$",
-                        "用半角公式 $\\cos^2 3t = \\frac{1+\\cos 6t}{2}$，查表得 $\\frac{1}{2s} + \\frac{s}{2(s^2+36)}$",
-                        "用半角公式 $\\cos^2 3t = \\frac{1-\\cos 6t}{2}$，查表得 $\\frac{1}{2s} - \\frac{s}{2(s^2+36)}$",
-                        "用積化和差得 $\\frac{1}{2}\\sin 6t$"
+                        "$\\frac{1}{2s} + \\frac{s}{2(s^2+36)}$",
+                        "$\\frac{1}{2s} - \\frac{s}{2(s^2+36)}$",
+                        "$\\frac{s^2}{(s^2+9)^2}$",
+                        "$\\frac{3}{s^2+36}$"
                     ],
-                    ans: 1,
-                    exp: "<strong>解析：</strong>$\\cos^2\\theta = \\frac{1+\\cos 2\\theta}{2}$，令 $\\theta=3t$ 得 $\\frac{1+\\cos 6t}{2}$；逐項查表得 $\\frac{1}{2}\\cdot\\frac{1}{s} + \\frac{1}{2}\\cdot\\frac{s}{s^2+36}$。"
+                    ans: 0,
+                    exp: "<strong>解析：</strong>利用半角公式 $\\cos^2 3t = \\frac{1+\\cos 6t}{2}$，逐項查表得 $\\frac{1}{2s} + \\frac{s}{2(s^2+36)}$。"
                 },
                 {
                     tag: "雙曲函數",
                     q: "下列何者為 $\\mathcal{L}\\{\\sinh 3t\\}$ 的正確轉換式與收斂範圍？",
                     options: [
+                        "$\\frac{3}{s^2-9}, \\quad s > 3$",
                         "$\\frac{3}{s^2+9}, \\quad s > 0$",
                         "$\\frac{s}{s^2-9}, \\quad s > 3$",
-                        "$\\frac{3}{s^2-9}, \\quad s > 3$",
                         "$\\frac{3}{s^2-9}, \\quad s > 0$"
                     ],
-                    ans: 2,
-                    exp: "<strong>解析：</strong>$\\sinh at = \\frac{e^{at}-e^{-at}}{2}$，其拉普拉斯轉換為 $\\frac{a}{s^2-a^2} \\ (s > |a|)$；代入 $a=3$ 得 $\\frac{3}{s^2-9} \\ (s>3)$。"
+                    ans: 0,
+                    exp: "<strong>解析：</strong>$\\mathcal{L}\\{\\sinh at\\} = \\frac{a}{s^2-a^2} \\ (s > |a|)$；代入 $a=3$ 得 $\\frac{3}{s^2-9} \\ (s>3)$。"
+                },
+                {
+                    tag: "反轉換湊係數",
+                    q: "求反轉換 $\\mathcal{L}^{-1}\\left\\{\\frac{2s+5}{s^2+9}\\right\\}$：",
+                    options: [
+                        "$2\\cos 3t + \\frac{5}{3}\\sin 3t$",
+                        "$2\\cos 3t + 5\\sin 3t$",
+                        "$2\\sin 3t + \\frac{5}{3}\\cos 3t$",
+                        "$2\\cos 9t + \\frac{5}{9}\\sin 9t$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>拆成 $2\\cdot\\frac{s}{s^2+9} + \\frac{5}{3}\\cdot\\frac{3}{s^2+9}$，常數 $5$ 必須除以 $\\omega=3$！"
                 }
             ]
         },
@@ -568,13 +572,13 @@
                     tag: "第一平移正向",
                     q: "求 $\\mathcal{L}\\{t^2 e^{3t}\\}$ 的結果：",
                     options: [
-                        "$\\frac{2}{s^3 - 27}$",
                         "$\\frac{2}{(s-3)^3}$",
+                        "$\\frac{2}{s^3 - 27}$",
                         "$\\frac{1}{(s-3)^3}$",
                         "$\\frac{6}{(s-3)^3}$"
                     ],
-                    ans: 1,
-                    exp: "<strong>解析：</strong>先看 $t^2 \\leftrightarrow \\frac{2!}{s^2+1}$ 錯！是 $\\frac{2!}{s^3} = \\frac{2}{s^3}$，再乘上 $e^{3t}$ 將 $s$ 換成 $s-3$，得 $\\frac{2}{(s-3)^3}$。"
+                    ans: 0,
+                    exp: "<strong>解析：</strong>$t^2 \\leftrightarrow \\frac{2!}{s^3} = \\frac{2}{s^3}$，乘上 $e^{3t}$ 將 $s$ 換成 $s-3$，得 $\\frac{2}{(s-3)^3}$。"
                 },
                 {
                     tag: "配方與湊分子",
@@ -583,22 +587,34 @@
                         "$e^{-2t}\\left(2\\cos 3t - \\frac{1}{3}\\sin 3t\\right)$",
                         "$e^{-2t}(2\\cos 3t - \\sin 3t)$",
                         "$e^{2t}\\left(2\\cos 3t + \\frac{1}{3}\\sin 3t\\right)$",
-                        "$e^{-2t}\\left(2\\cos 3t + \\frac{3}{3}\\sin 3t\\right)$"
+                        "$e^{-2t}\\left(2\\cos 3t + \\sin 3t\\right)$"
                     ],
                     ans: 0,
                     exp: "<strong>解析：</strong>分母配方 $(s+2)^2 + 9$（$a=-2, \\omega=3$）。分子改寫為 $2(s+2) - 1 = 2(s+2) - \\frac{1}{3}\\cdot 3$，反轉換得 $e^{-2t}(2\\cos 3t - \\frac{1}{3}\\sin 3t)$。"
                 },
                 {
-                    tag: "常數除以 $\\omega$",
-                    q: "求 $\\mathcal{L}^{-1}\\left\\{\\frac{1}{s^2+6s+10}\\right\\}$：",
+                    tag: "常見陷阱題",
+                    q: "求 $\\mathcal{L}^{-1}\\left\\{\\frac{s+3}{s^2+2s+5}\\right\\}$（注意常數項要除以 $\\omega$！）：",
                     options: [
-                        "$e^{-3t}\\cos t$",
-                        "$e^{-3t}\\sin t$",
-                        "$e^{3t}\\sin t$",
-                        "$\\frac{1}{3}e^{-3t}\\sin t$"
+                        "$e^{-t}(\\cos 2t + \\sin 2t)$",
+                        "$e^{-t}(\\cos 2t + 3\\sin 2t)$",
+                        "$e^{-t}(\\cos 2t + 2\\sin 2t)$",
+                        "$e^{t}(\\cos 2t + \\sin 2t)$"
                     ],
-                    ans: 1,
-                    exp: "<strong>解析：</strong>分母配方 $(s+3)^2 + 1$，得 $a=-3, \\omega=1$；分子剛好是 $1 = \\omega$，直接反轉換為 $e^{-3t}\\sin t$。"
+                    ans: 0,
+                    exp: "<strong>解析：</strong>分母 $(s+1)^2+4$ 得 $a=-1, \\omega=2$；分子 $s+3 = (s+1) + 2 = (s+1) + 1\\cdot 2$，故 $\\sin 2t$ 的係數為 $1$。"
+                },
+                {
+                    tag: "分子平移細節",
+                    q: "求 $\\mathcal{L}\\{e^{-2t}\\cos 3t\\}$ 的結果：",
+                    options: [
+                        "$\\frac{s+2}{(s+2)^2 + 9}$",
+                        "$\\frac{s}{(s+2)^2 + 9}$",
+                        "$\\frac{3}{(s+2)^2 + 9}$",
+                        "$\\frac{s-2}{(s-2)^2 + 9}$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>$s \\to s+2$ 時，<strong>分子與分母的每一個 $s$</strong> 都要替換成 $s+2$！"
                 }
             ]
         },
@@ -630,7 +646,31 @@
                         "$\\frac{\\omega}{(s^2+\\omega^2)^2}$"
                     ],
                     ans: 0,
-                    exp: "<strong>解析：</strong>$F(s) = \\frac{\\omega}{s^2+\\omega^2}$，對 $s$ 微分得 $F'(s) = \\frac{-2\\omega s}{(s^2+\\omega^2)^2}$，前面加負號即得 $\\frac{2\\omega s}{(s^2+\\omega^2)^2}$。"
+                    exp: "<strong>解析：</strong>$F(s) = \\frac{\\omega}{s^2+\\omega^2}$，對 $s$ 微分得 $F'(s) = \\frac{-2\\omega s}{(s^2+\\omega^2)^2}$，加負號得 $\\frac{2\\omega s}{(s^2+\\omega^2)^2}$。"
+                },
+                {
+                    tag: "遮蓋法求係數",
+                    q: "設 $\\frac{2s+1}{s(s+1)(s+2)} = \\frac{A}{s} + \\frac{B}{s+1} + \\frac{C}{s+2}$，用遮蓋法求 $B$ 的值：",
+                    options: [
+                        "$1$",
+                        "$\\frac{1}{2}$",
+                        "$-1$",
+                        "$-\\frac{3}{2}$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>遮住 $(s+1)$ 並代入 $s=-1$：$B = \\frac{2(-1)+1}{(-1)(-1+2)} = \\frac{-1}{-1} = 1$。"
+                },
+                {
+                    tag: "重極點形式",
+                    q: "對分母含重根的 $\\frac{1}{s^2(s+1)}$ 做部分分式展開，正確的假設形式為何？",
+                    options: [
+                        "$\\frac{A}{s} + \\frac{B}{s^2} + \\frac{C}{s+1}$",
+                        "$\\frac{A}{s^2} + \\frac{C}{s+1}$",
+                        "$\\frac{As+B}{s^2} + \\frac{C}{s+1}$",
+                        "$\\frac{A}{s} + \\frac{B}{s+1}$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>重根 $(s-p)^2$ 必須拆成 $\\frac{A}{s-p} + \\frac{B}{(s-p)^2}$ 兩項，漏掉一次方項是常見錯誤！"
                 }
             ]
         },
@@ -650,19 +690,31 @@
                         "$1 - u(t-1) + 2u(t-3)$"
                     ],
                     ans: 0,
-                    exp: "<strong>解析：</strong>起初為 $1$；$t=1$ 時由 $1$ 跳到 $2$（新值減舊值 $+1$，加 $+u(t-1)$）；$t=3$ 時由 $2$ 跳到 $0$（新值減舊值 $-2$，加 $-2u(t-3)$）。"
+                    exp: "<strong>解析：</strong>起初為 $1$；$t=1$ 時跳 $+1$（加 $u(t-1)$）；$t=3$ 時由 $2$ 跳到 $0$（加 $-2u(t-3)$）。"
                 },
                 {
                     tag: "第二平移反轉換",
                     q: "求反轉換 $\\mathcal{L}^{-1}\\left\\{\\frac{e^{-3s}}{s^2+1}\\right\\}$：",
                     options: [
-                        "$\\sin(t+3)u(t+3)$",
                         "$\\sin(t-3)u(t-3)$",
+                        "$\\sin(t+3)u(t+3)$",
                         "$\\cos(t-3)u(t-3)$",
                         "$e^{-3t}\\sin t$"
                     ],
-                    ans: 1,
-                    exp: "<strong>解析：</strong>看到 $e^{-3s}$ 代表延遲 $a=3$；先看 $\\frac{1}{s^2+1} \\leftrightarrow \\sin t$，再將 $t$ 換成 $t-3$ 並乘上 $u(t-3)$，得 $\\sin(t-3)u(t-3)$。"
+                    ans: 0,
+                    exp: "<strong>解析：</strong>$e^{-3s}$ 代表延遲 $a=3$；$\\frac{1}{s^2+1} \\leftrightarrow \\sin t$，將 $t$ 換成 $t-3$ 並乘 $u(t-3)$。"
+                },
+                {
+                    tag: "第二平移第二形式",
+                    q: "求 $\\mathcal{L}\\{t \\, u(t-2)\\}$ 的結果：",
+                    options: [
+                        "$e^{-2s}\\left(\\frac{1}{s^2} + \\frac{2}{s}\\right)$",
+                        "$\\frac{e^{-2s}}{s^2}$",
+                        "$e^{-2s}\\left(\\frac{1}{s^2} - \\frac{2}{s}\\right)$",
+                        "$\\frac{e^{2s}}{s^2}$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>套用 $\\mathcal{L}\\{g(t)u(t-a)\\} = e^{-as}\\mathcal{L}\\{g(t+a)\\}$，將 $g(t)=t$ 平移成 $g(t+2)=t+2$ 再轉換。"
                 }
             ]
         },
@@ -674,14 +726,14 @@
             questions: [
                 {
                     tag: "摺積與乘積迷思",
-                    q: "在拉普拉斯轉換中，兩個轉換式的乘積 $F(s)G(s)$ 反轉換後對應時域的什麼運算？",
+                    q: "兩個轉換式的乘積 $F(s)G(s)$ 反轉換後對應時域的什麼運算？",
                     options: [
-                        "時域普通相乘 $f(t)g(t)$",
                         "時域摺積 $(f*g)(t) = \\int_0^t f(\\tau)g(t-\\tau)d\\tau$",
+                        "時域普通相乘 $f(t)g(t)$",
                         "時域微分 $f'(t)g'(t)$",
                         "時域商數 $f(t)/g(t)$"
                     ],
-                    ans: 1,
+                    ans: 0,
                     exp: "<strong>解析：</strong>$s$ 域相乘 $F(s)G(s)$ 對應時域的<strong>摺積</strong> $(f*g)(t)$，不是 $f(t)g(t)$！"
                 },
                 {
@@ -695,6 +747,18 @@
                     ],
                     ans: 0,
                     exp: "<strong>解析：</strong>零初始條件下，左邊轉換為 $(s^2+4)Y(s)$，右邊 $\\mathcal{L}\\{\\delta(t-2)\\} = e^{-2s}$，故 $Y(s) = \\frac{e^{-2s}}{s^2+4}$。"
+                },
+                {
+                    tag: "共振的 $s$ 域訊號",
+                    q: "無阻尼系統受同頻率外力 $y'' + 4y = \\cos 2t$ 產生共振時，其 $Y(s)$ 分母會出現什麼特徵？",
+                    options: [
+                        "虛軸上的重極點 $\\pm 2i$，分母為 $(s^2+4)^2$",
+                        "實軸上的負極點 $s = -2$",
+                        "分子變為常數 $0$",
+                        "極點全部落在右半平面 $+2$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>$Y(s) = \\frac{s}{(s^2+4)^2}$，虛軸重極點 $\\pm 2i$ 會使時域解乘上 $t$（$y = \\frac{t}{4}\\sin 2t$），振幅隨時間線性成長！"
                 }
             ]
         },
@@ -702,7 +766,7 @@
             stageName: "最終關・轉移函數與極點",
             monsterName: "極點大魔王",
             monsterAvatar: "👹",
-            maxHp: 140,
+            maxHp: 150,
             questions: [
                 {
                     tag: "穩定性與直流增益",
@@ -720,13 +784,37 @@
                     tag: "終值定理限制",
                     q: "系統 $y'' + 4y = 8, \\ y(0)=y'(0)=0$，為何<strong>不能</strong>直接用終值定理 $\\lim_{s\\to 0} sY(s)$ 讀出穩態值？",
                     options: [
+                        "因為 $sY(s)$ 有純虛極點 $\\pm 2i$（等幅振盪），不滿足左半平面收斂條件",
                         "因為初始條件不為零",
-                        "因為 $sY(s)$ 的極點在虛軸 $\\pm 2i$（純虛極點，等幅振盪），不滿足終值定理的左半平面條件",
                         "因為外力是常數 $8$ 不是斜坡",
                         "終值定理只能用於一階系統"
                     ],
-                    ans: 1,
+                    ans: 0,
                     exp: "<strong>解析：</strong>$Y(s) = \\frac{8}{s(s^2+4)}$，分母有純虛極點 $\\pm 2i$，系統會等幅振盪而不會趨近單一定值，因此終值定理不適用。"
+                },
+                {
+                    tag: "極點位置與時域對應",
+                    q: "若系統轉移函數 $H(s)$ 的極點位於左半平面實軸 $s = -p \\ (p > 0)$，其脈衝響應 $h(t)$ 的行為為何？",
+                    options: [
+                        "單調指數衰減 $e^{-pt}$，無振盪且系統穩定",
+                        "衰減振盪 $e^{-pt}\\cos\\omega t$",
+                        "等幅永久振盪 $\\cos pt$",
+                        "指數發散成長 $e^{pt}$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>極點實部管衰減/成長、虛部管振盪；負實極點無虛部，對應純指數衰減 $e^{-pt}$。"
+                },
+                {
+                    tag: "重極點與臨界阻尼",
+                    q: "若轉移函數分母出現負實數重極點 $(s+p)^2 \\ (p>0)$，對應的時域響應形式為何？",
+                    options: [
+                        "$t e^{-pt}$（對應第 2 章臨界阻尼重根乘 $t$）",
+                        "$e^{-pt} + e^{pt}$",
+                        "$t \\sin pt$",
+                        "$\\frac{1}{t} e^{-pt}$"
+                    ],
+                    ans: 0,
+                    exp: "<strong>解析：</strong>由第一平移定理，$(s+p)^2$ 對應 $t e^{-pt}$，正是第 2 章特徵方程重根乘 $t$ 的由來！"
                 }
             ]
         }
@@ -734,23 +822,37 @@
 
     const HERO_MAX_HP = 100;
     let currentStageIdx = 0;
-    let currentQIdx = 0;
     let heroHp = HERO_MAX_HP;
     let monsterHp = stages[0].maxHp;
     let combo = 0;
+    let turnInStage = 0;
     let answeredCurrent = false;
+    let currentShuffledAns = 0;
+    let stageDeck = [];
 
-    const totalQuestions = stages.reduce((acc, s) => acc + s.questions.length, 0);
+    // 洗牌函式 (Fisher-Yates)
+    function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function initStageDeck(stageIdx) {
+        stageDeck = shuffleArray(stages[stageIdx].questions);
+    }
 
     function loadBestRecord() {
-        const best = Number(localStorage.getItem("laplace_best_stage") || 0);
+        const best = Number(localStorage.getItem("laplace_best_stage_v3") || 0);
         document.getElementById("best-record").innerText = `🏆 最高紀錄：第 ${best}/${stages.length} 關`;
     }
 
     function saveBestRecord(clearedStagesCount) {
-        const prev = Number(localStorage.getItem("laplace_best_stage") || 0);
+        const prev = Number(localStorage.getItem("laplace_best_stage_v3") || 0);
         if (clearedStagesCount > prev) {
-            localStorage.setItem("laplace_best_stage", String(clearedStagesCount));
+            localStorage.setItem("laplace_best_stage_v3", String(clearedStagesCount));
             loadBestRecord();
         }
     }
@@ -766,13 +868,8 @@
             container.appendChild(dot);
         }
 
-        const doneQuestionsBefore = stages
-            .slice(0, currentStageIdx)
-            .reduce((sum, st) => sum + st.questions.length, 0);
-        const currentGlobalQ = Math.min(totalQuestions, doneQuestionsBefore + currentQIdx + 1);
-
-        document.getElementById("progress-stage-text").innerText = `關卡進度：${currentStageIdx + 1} / ${stages.length}`;
-        document.getElementById("progress-q-text").innerText = `總題目：${currentGlobalQ} / ${totalQuestions}`;
+        document.getElementById("progress-stage-text").innerText = `關卡進度：第 ${currentStageIdx + 1} / ${stages.length} 關`;
+        document.getElementById("progress-q-text").innerText = `本關第 ${turnInStage + 1} 回合（怪物歸零才過關）`;
     }
 
     function toggleCheatSheet() {
@@ -794,7 +891,19 @@
     function loadQuestion() {
         answeredCurrent = false;
         const stage = stages[currentStageIdx];
-        const qObj = stage.questions[currentQIdx];
+
+        if (stageDeck.length === 0) {
+            initStageDeck(currentStageIdx);
+        }
+        const qObj = stageDeck.pop();
+
+        // 隨機打亂選項並記住正確答案新位置
+        const indexedOptions = qObj.options.map((text, idx) => ({
+            text,
+            isCorrect: idx === qObj.ans
+        }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+        currentShuffledAns = shuffledOptions.findIndex(item => item.isCorrect);
 
         renderStageDots();
         document.getElementById("stage-label").innerText = stage.stageName.split("・")[0];
@@ -806,17 +915,17 @@
 
         document.getElementById("question-text").innerHTML = `
             <span class="q-tag">${stage.stageName}・${qObj.tag}</span><br>
-            <strong>第 ${currentQIdx + 1}/${stage.questions.length} 題：</strong>${qObj.q}
+            ${qObj.q}
         `;
 
         const optionsContainer = document.getElementById("options-container");
         optionsContainer.innerHTML = "";
 
-        qObj.options.forEach((opt, idx) => {
+        shuffledOptions.forEach((optObj, idx) => {
             const btn = document.createElement("button");
             btn.className = "option-btn";
-            btn.innerHTML = `<span class="opt-key">${String.fromCharCode(65 + idx)}</span><span>${opt}</span>`;
-            btn.onclick = () => checkAnswer(idx, btn);
+            btn.innerHTML = `<span class="opt-key">${String.fromCharCode(65 + idx)}</span><span>${optObj.text}</span>`;
+            btn.onclick = () => checkAnswer(idx, btn, qObj.exp);
             optionsContainer.appendChild(btn);
         });
 
@@ -824,20 +933,18 @@
         MathJax.typesetPromise();
     }
 
-    function checkAnswer(selectedIdx, btnElement) {
+    function checkAnswer(selectedIdx, btnElement, explanation) {
         if (answeredCurrent) return;
         answeredCurrent = true;
 
         const stage = stages[currentStageIdx];
-        const qObj = stage.questions[currentQIdx];
         const buttons = document.querySelectorAll(".option-btn");
         buttons.forEach(b => (b.disabled = true));
 
-        const baseDmg = Math.ceil(stage.maxHp / stage.questions.length);
-
-        if (selectedIdx === qObj.ans) {
+        if (selectedIdx === currentShuffledAns) {
             combo += 1;
-            const bonusDmg = combo >= 2 ? Math.min(25, (combo - 1) * 8) : 0;
+            const baseDmg = 50;
+            const bonusDmg = combo >= 2 ? Math.min(30, (combo - 1) * 10) : 0;
             const totalDmg = baseDmg + bonusDmg;
 
             btnElement.classList.add("correct");
@@ -847,18 +954,18 @@
 
             const comboMsg = bonusDmg > 0 ? `（含 ${combo} 連擊加成 +${bonusDmg}！）` : "";
             document.getElementById("feedback-text").innerHTML =
-                `<span style="color: var(--hp-green); font-weight: 800;">⚔️ 命中弱點！對 ${stage.monsterName} 造成 ${totalDmg} 點傷害${comboMsg}</span><br><br>${qObj.exp}`;
+                `<span style="color: var(--hp-green); font-weight: 800;">⚔️ 命中弱點！對 ${stage.monsterName} 造成 ${totalDmg} 點傷害${comboMsg}</span><br><br>${explanation}`;
         } else {
             combo = 0;
             const dmgToHero = 25;
             btnElement.classList.add("wrong");
-            buttons[qObj.ans].classList.add("correct");
+            buttons[currentShuffledAns].classList.add("correct");
             heroHp = Math.max(0, heroHp - dmgToHero);
             triggerShake("hero-avatar");
             spawnFloatText("hero-box", `-${dmgToHero} HP`, "#fb7185");
 
             document.getElementById("feedback-text").innerHTML =
-                `<span style="color: var(--hp-red); font-weight: 800;">💥 算錯被反擊！受到 ${dmgToHero} 點傷害</span><br><br>${qObj.exp}`;
+                `<span style="color: var(--hp-red); font-weight: 800;">💥 算錯被反擊！受到 ${dmgToHero} 點傷害（怪物血量未減少，請繼續攻擊！）</span><br><br>${explanation}`;
         }
 
         document.getElementById("combo-badge").innerText = `🔥 ${combo} 連擊`;
@@ -867,40 +974,44 @@
         const nextBtn = document.getElementById("next-btn");
         if (heroHp <= 0) {
             nextBtn.innerText = "查看戰果 💀";
-        } else if (currentQIdx + 1 >= stage.questions.length && currentStageIdx + 1 >= stages.length) {
+        } else if (monsterHp <= 0 && currentStageIdx + 1 >= stages.length) {
             nextBtn.innerText = "迎接通關榮耀 🏆";
-        } else if (currentQIdx + 1 >= stage.questions.length) {
+        } else if (monsterHp <= 0) {
             nextBtn.innerText = "討伐成功！前往下一關 ➡️";
         } else {
-            nextBtn.innerText = "下一題 ➡️";
+            nextBtn.innerText = "繼續攻擊同一隻怪物 ⚔️";
         }
 
         document.getElementById("feedback-box").style.display = "block";
         MathJax.typesetPromise([document.getElementById("feedback-box")]);
     }
 
-    function nextQuestion() {
+    function nextTurn() {
+        // 1. 先檢查勇者是否陣亡
         if (heroHp <= 0) {
             saveBestRecord(currentStageIdx);
             showEndScreen(false);
             return;
         }
 
-        const stage = stages[currentStageIdx];
-        currentQIdx++;
-
-        if (currentQIdx >= stage.questions.length) {
+        // 2. 只有怪物 HP <= 0 才進入下一關！
+        if (monsterHp <= 0) {
             currentStageIdx++;
             saveBestRecord(currentStageIdx);
-            currentQIdx = 0;
 
             if (currentStageIdx >= stages.length) {
                 showEndScreen(true);
                 return;
             }
+
+            turnInStage = 0;
             monsterHp = stages[currentStageIdx].maxHp;
+            initStageDeck(currentStageIdx);
             heroHp = Math.min(HERO_MAX_HP, heroHp + 20);
             spawnFloatText("hero-box", "+20 HP 休整", "#38bdf8");
+        } else {
+            // 怪物還沒死，留在本關繼續下一回合
+            turnInStage++;
         }
 
         loadQuestion();
@@ -932,8 +1043,8 @@
             document.getElementById("end-emoji").innerText = "🏆";
             document.getElementById("end-title").innerText = "全關卡制霸！成功討伐極點大魔王！";
             document.getElementById("end-desc").innerText =
-                "你已經熟練掌握拉普拉斯轉換的定義、平移、微分、脈衝、摺積與極點判讀，小考 3 穩穩拿下！";
-            document.getElementById("end-stats").innerText = `剩餘血量：${heroHp} HP｜最高連擊：${combo}`;
+                "你憑真本事打倒了所有 $s$ 域怪物，沒有任何一隻放水過關！小考 3 穩穩拿下！";
+            document.getElementById("end-stats").innerText = `剩餘血量：${heroHp} HP｜最終連擊：${combo}`;
         } else {
             document.getElementById("end-emoji").innerText = "💀";
             document.getElementById("end-title").innerText = "挑戰失敗，卡在時域了！";
@@ -946,19 +1057,18 @@
 
     function restartGame() {
         currentStageIdx = 0;
-        currentQIdx = 0;
+        turnInStage = 0;
         heroHp = HERO_MAX_HP;
         monsterHp = stages[0].maxHp;
         combo = 0;
+        initStageDeck(0);
         document.getElementById("end-screen").classList.add("hidden");
         document.getElementById("battle-screen").classList.remove("hidden");
         loadQuestion();
     }
 
     document.addEventListener("keydown", (e) => {
-        if (document.getElementById("end-screen") && !document.getElementById("end-screen").classList.contains("hidden")) {
-            return;
-        }
+        if (!document.getElementById("end-screen").classList.contains("hidden")) return;
         const key = e.key.toLowerCase();
         const keyMap = { a: 0, "1": 0, b: 1, "2": 1, c: 2, "3": 2, d: 3, "4": 3 };
         if (!answeredCurrent && key in keyMap) {
@@ -971,6 +1081,7 @@
     });
 
     loadBestRecord();
+    initStageDeck(0);
     window.onload = loadQuestion;
 </script>
 

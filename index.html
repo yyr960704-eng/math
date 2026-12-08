@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>s 域大冒險：拉普拉斯討伐戰 v3.0</title>
+    <title>s 域大冒險：春日部拉普拉斯討伐戰</title>
     <script>
         MathJax = {
             tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
@@ -13,45 +13,159 @@
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
     <style>
         :root {
-            --bg-grad-1: #0f172a;
-            --bg-grad-2: #1e1b4b;
-            --card-bg: rgba(30, 41, 59, 0.88);
-            --panel-bg: rgba(15, 23, 42, 0.75);
-            --border-subtle: rgba(148, 163, 184, 0.18);
-            --text-main: #f1f5f9;
-            --text-muted: #94a3b8;
-            --accent: #38bdf8;
-            --accent-2: #818cf8;
-            --hp-green: #4ade80;
-            --hp-red: #fb7185;
-            --gold: #fbbf24;
+            --shin-red: #e63946;
+            --shin-yellow: #ffd166;
+            --shin-blue: #2ec4b6;
+            --sky-top: #7dd3fc;
+            --sky-mid: #bae6fd;
+            --grass-light: #86efac;
+            --grass-dark: #22c55e;
+            --ink: #1e293b;
+            --card-bg: rgba(255, 253, 245, 0.94);
+            --panel-bg: #fff9eb;
+            --hp-green: #22c55e;
+            --hp-red: #ef4444;
+            --gold: #f59e0b;
         }
 
-        * { box-sizing: border-box; font-family: 'Noto Sans TC', 'Segoe UI', system-ui, sans-serif; }
+        * {
+            box-sizing: border-box;
+            font-family: 'Chiron GoRound TC', 'Noto Sans TC', 'Comic Sans MS', 'Segoe UI', sans-serif;
+        }
 
         body {
-            background: radial-gradient(circle at top left, var(--bg-grad-2), var(--bg-grad-1) 60%, #090d16);
-            color: var(--text-main);
             margin: 0;
             padding: 20px;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
+            color: var(--ink);
+            background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, #fef08a 100%);
+            position: relative;
+            overflow-x: hidden;
         }
 
+        /* 蠟筆小新風格背景層：太陽、雲朵、春日部山丘與草地 */
+        .shin-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .sun-badge {
+            position: fixed;
+            top: 24px;
+            right: 32px;
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            background: #fde047;
+            border: 4px solid var(--ink);
+            box-shadow: 0 0 0 6px rgba(253, 224, 71, 0.35), 6px 6px 0 var(--ink);
+        }
+
+        .cloud {
+            position: fixed;
+            background: #ffffff;
+            border: 3.5px solid var(--ink);
+            border-radius: 999px;
+            box-shadow: 4px 4px 0 rgba(30, 41, 59, 0.18);
+        }
+
+        .cloud::before, .cloud::after {
+            content: "";
+            position: absolute;
+            background: #ffffff;
+            border: 3.5px solid var(--ink);
+            border-radius: 50%;
+        }
+
+        .cloud-1 {
+            width: 118px;
+            height: 40px;
+            top: 46px;
+            left: 6%;
+        }
+        .cloud-1::before { width: 52px; height: 52px; top: -26px; left: 16px; border-bottom: none; }
+        .cloud-1::after { width: 42px; height: 42px; top: -18px; right: 16px; border-bottom: none; }
+
+        .cloud-2 {
+            width: 96px;
+            height: 34px;
+            top: 120px;
+            left: 24%;
+            opacity: 0.92;
+        }
+        .cloud-2::before { width: 42px; height: 42px; top: -22px; left: 14px; border-bottom: none; }
+        .cloud-2::after { width: 34px; height: 34px; top: -15px; right: 14px; border-bottom: none; }
+
+        .hill-back {
+            position: fixed;
+            bottom: 45px;
+            left: -10%;
+            width: 75%;
+            height: 190px;
+            background: #86efac;
+            border: 4px solid var(--ink);
+            border-radius: 65% 55% 0 0 / 100% 100% 0 0;
+        }
+
+        .hill-front {
+            position: fixed;
+            bottom: 40px;
+            right: -12%;
+            width: 78%;
+            height: 165px;
+            background: #4ade80;
+            border: 4px solid var(--ink);
+            border-radius: 55% 65% 0 0 / 100% 100% 0 0;
+        }
+
+        .ground-strip {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 58px;
+            background: repeating-linear-gradient(
+                90deg,
+                #22c55e 0px,
+                #22c55e 28px,
+                #16a34a 28px,
+                #16a34a 56px
+            );
+            border-top: 4px solid var(--ink);
+        }
+
+        /* 主遊戲卡片：紅黃撞色 + 粗黑漫畫邊框 */
         .game-container {
+            position: relative;
+            z-index: 1;
             background: var(--card-bg);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-radius: 20px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            border-radius: 26px;
+            box-shadow: 10px 10px 0 var(--ink), 0 20px 40px rgba(30, 41, 59, 0.25);
             width: 100%;
             max-width: 820px;
-            padding: 28px;
-            border: 1px solid var(--border-subtle);
-            position: relative;
-            overflow: hidden;
+            padding: 26px;
+            border: 4px solid var(--ink);
+        }
+
+        /* 小新上衣紅黃條紋頂部飾帶 */
+        .shin-stripe-bar {
+            height: 12px;
+            border-radius: 999px;
+            border: 3px solid var(--ink);
+            margin-bottom: 16px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--shin-red) 0px,
+                var(--shin-red) 24px,
+                var(--shin-yellow) 24px,
+                var(--shin-yellow) 48px
+            );
         }
 
         header {
@@ -60,23 +174,24 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            border-bottom: 1px solid var(--border-subtle);
-            padding-bottom: 16px;
-            margin-bottom: 18px;
+            border-bottom: 3px dashed var(--ink);
+            padding-bottom: 14px;
+            margin-bottom: 16px;
         }
 
         .title-group h1 {
             margin: 0;
-            font-size: 1.6rem;
-            background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 1.58rem;
+            color: var(--ink);
+            text-shadow: 2px 2px 0 var(--shin-yellow);
+            letter-spacing: 0.5px;
         }
 
         .title-group p {
             margin: 4px 0 0;
-            color: var(--text-muted);
+            color: #475569;
             font-size: 0.88rem;
+            font-weight: 600;
         }
 
         .header-actions {
@@ -87,77 +202,85 @@
         }
 
         .best-badge {
-            background: rgba(251, 191, 36, 0.12);
-            border: 1px solid rgba(251, 191, 36, 0.35);
-            color: var(--gold);
+            background: var(--shin-yellow);
+            border: 3px solid var(--ink);
+            box-shadow: 3px 3px 0 var(--ink);
+            color: var(--ink);
             padding: 6px 12px;
             border-radius: 999px;
             font-size: 0.8rem;
-            font-weight: 600;
+            font-weight: 800;
         }
 
         .formula-hint-btn {
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.4);
-            color: var(--accent);
+            background: var(--shin-red);
+            border: 3px solid var(--ink);
+            box-shadow: 3px 3px 0 var(--ink);
+            color: #ffffff;
             padding: 7px 14px;
             border-radius: 999px;
             cursor: pointer;
             font-size: 0.85rem;
-            font-weight: 600;
-            transition: all 0.2s;
+            font-weight: 800;
+            transition: transform 0.12s;
         }
 
-        .formula-hint-btn:hover { background: rgba(56, 189, 248, 0.22); }
+        .formula-hint-btn:hover { transform: translate(-1px, -1px); }
+        .formula-hint-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
         .cheat-sheet {
-            background: var(--panel-bg);
-            padding: 16px 18px;
-            border-radius: 12px;
-            margin-bottom: 18px;
+            background: #fef9c3;
+            padding: 15px 18px;
+            border-radius: 16px;
+            margin-bottom: 16px;
             font-size: 0.9rem;
             line-height: 1.75;
-            border: 1px solid rgba(251, 191, 36, 0.35);
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
         }
 
-        .progress-wrapper { margin-bottom: 18px; }
+        .progress-wrapper { margin-bottom: 16px; }
 
         .progress-meta {
             display: flex;
             justify-content: space-between;
-            font-size: 0.82rem;
-            color: var(--text-muted);
+            font-size: 0.84rem;
+            color: #334155;
+            font-weight: 700;
             margin-bottom: 6px;
         }
 
         .stage-dots {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
+            gap: 7px;
         }
 
         .stage-dot {
-            height: 7px;
+            height: 11px;
             border-radius: 999px;
-            background: rgba(148, 163, 184, 0.2);
-            transition: all 0.3s;
+            background: #e2e8f0;
+            border: 2.5px solid var(--ink);
+            transition: all 0.25s;
         }
 
         .stage-dot.done { background: var(--hp-green); }
         .stage-dot.active {
-            background: linear-gradient(90deg, var(--accent), var(--accent-2));
-            box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+            background: var(--shin-red);
+            transform: scaleY(1.15);
         }
 
+        /* 戰鬥舞台 */
         .battle-arena {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: linear-gradient(145deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.65));
-            padding: 20px;
-            border-radius: 16px;
-            margin-bottom: 20px;
-            border: 1px solid var(--border-subtle);
+            background: linear-gradient(180deg, #e0f2fe 0%, #dcfce7 100%);
+            padding: 18px 20px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+            border: 3.5px solid var(--ink);
+            box-shadow: 5px 5px 0 var(--ink);
             position: relative;
         }
 
@@ -169,110 +292,120 @@
 
         .avatar {
             font-size: 3.8rem;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             display: inline-block;
-            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+            filter: drop-shadow(3px 4px 0 rgba(30, 41, 59, 0.25));
         }
 
-        .combatant.hero .avatar { animation: idleFloat 3s ease-in-out infinite; }
-        .combatant.monster .avatar { animation: idleFloat 2.6s ease-in-out infinite reverse; }
+        .combatant.hero .avatar { animation: bounceHop 2.2s ease-in-out infinite; }
+        .combatant.monster .avatar { animation: wiggleMonster 2s ease-in-out infinite; }
 
-        @keyframes idleFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-5px); }
+        @keyframes bounceHop {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(-3deg); }
         }
 
-        .shake { animation: shake 0.4s !important; }
-        @keyframes shake {
+        @keyframes wiggleMonster {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(4deg) scale(1.04); }
+        }
+
+        .shake { animation: shakeHit 0.4s !important; }
+        @keyframes shakeHit {
             0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-11px) rotate(-3deg); }
-            40% { transform: translateX(11px) rotate(3deg); }
+            20% { transform: translateX(-12px) rotate(-6deg); }
+            40% { transform: translateX(12px) rotate(6deg); }
             60% { transform: translateX(-8px); }
             80% { transform: translateX(8px); }
         }
 
         .float-pop {
             position: absolute;
-            top: -10px;
+            top: -12px;
             left: 50%;
             transform: translateX(-50%);
-            font-weight: 800;
-            font-size: 1.1rem;
+            font-weight: 900;
+            font-size: 1.15rem;
             pointer-events: none;
             animation: popUp 0.9s ease-out forwards;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+            text-shadow: 2px 2px 0 #ffffff, -1px -1px 0 #ffffff;
             white-space: nowrap;
         }
 
         @keyframes popUp {
             0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
-            25% { opacity: 1; transform: translate(-50%, -8px) scale(1.08); }
+            25% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); }
             100% { opacity: 0; transform: translate(-50%, -34px) scale(0.95); }
         }
 
         .hp-bar-bg {
-            background: rgba(15, 23, 42, 0.9);
-            height: 13px;
+            background: #ffffff;
+            height: 15px;
             border-radius: 999px;
             overflow: hidden;
-            margin-top: 8px;
-            border: 1px solid rgba(255,255,255,0.08);
+            margin-top: 6px;
+            border: 3px solid var(--ink);
         }
 
         .hp-bar-fill {
             height: 100%;
-            background: linear-gradient(90deg, #22c55e, var(--hp-green));
-            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            background: var(--hp-green);
+            transition: width 0.4s ease;
         }
 
-        .monster-hp { background: linear-gradient(90deg, #e11d48, var(--hp-red)); }
+        .monster-hp { background: var(--hp-red); }
 
         .center-hud { text-align: center; width: 20%; }
 
         .stage-badge {
             display: inline-block;
-            background: linear-gradient(135deg, var(--gold), #f59e0b);
-            color: #0f172a;
-            font-weight: 800;
+            background: var(--shin-yellow);
+            border: 3px solid var(--ink);
+            color: var(--ink);
+            font-weight: 900;
             padding: 4px 12px;
             border-radius: 999px;
             font-size: 0.78rem;
+            box-shadow: 2px 2px 0 var(--ink);
         }
 
         .combo-pill {
             margin-top: 8px;
             display: inline-block;
-            background: rgba(129, 140, 248, 0.18);
-            border: 1px solid rgba(129, 140, 248, 0.45);
-            color: #c7d2fe;
+            background: #ffffff;
+            border: 2.5px solid var(--ink);
+            color: var(--shin-red);
             padding: 3px 10px;
             border-radius: 999px;
             font-size: 0.76rem;
-            font-weight: 700;
+            font-weight: 800;
         }
 
+        /* 題目框 */
         .question-box {
             background: var(--panel-bg);
-            padding: 20px 22px;
-            border-radius: 14px;
-            margin-bottom: 18px;
+            padding: 18px 20px;
+            border-radius: 18px;
+            margin-bottom: 16px;
             font-size: 1.08rem;
             line-height: 1.65;
-            border: 1px solid var(--border-subtle);
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
         }
 
         .q-tag {
             display: inline-block;
             font-size: 0.78rem;
-            color: var(--accent);
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: var(--ink);
+            background: var(--shin-yellow);
+            border: 2px solid var(--ink);
             padding: 2px 10px;
-            border-radius: 6px;
+            border-radius: 999px;
             margin-bottom: 8px;
-            font-weight: 700;
+            font-weight: 800;
         }
 
+        /* 選項按鈕 */
         .options-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -283,17 +416,20 @@
             .options-grid { grid-template-columns: 1fr; }
             .battle-arena { padding: 14px; }
             .avatar { font-size: 3rem; }
+            .sun-badge { width: 64px; height: 64px; top: 12px; right: 14px; }
         }
 
         button.option-btn {
-            background: rgba(51, 65, 85, 0.65);
-            color: var(--text-main);
-            border: 1.5px solid rgba(148, 163, 184, 0.25);
-            padding: 14px 16px;
-            border-radius: 12px;
+            background: #ffffff;
+            color: var(--ink);
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
+            padding: 13px 15px;
+            border-radius: 15px;
             font-size: 1rem;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.18s ease;
+            transition: all 0.14s ease;
             text-align: left;
             display: flex;
             align-items: center;
@@ -301,93 +437,113 @@
         }
 
         .opt-key {
-            background: rgba(15, 23, 42, 0.7);
-            color: var(--accent);
-            font-weight: 700;
+            background: var(--shin-yellow);
+            color: var(--ink);
+            font-weight: 900;
             font-size: 0.85rem;
-            min-width: 26px;
-            height: 26px;
-            border-radius: 7px;
+            min-width: 28px;
+            height: 28px;
+            border-radius: 8px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            border: 2px solid var(--ink);
         }
 
         button.option-btn:hover:not(:disabled) {
-            border-color: var(--accent);
-            background: rgba(56, 189, 248, 0.14);
-            transform: translateY(-2px);
+            background: #fef9c3;
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--ink);
         }
 
-        button.option-btn:disabled { cursor: not-allowed; opacity: 0.72; }
+        button.option-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        button.option-btn:disabled { cursor: not-allowed; opacity: 0.78; }
 
         button.correct {
-            background: rgba(34, 197, 94, 0.2) !important;
-            border-color: var(--hp-green) !important;
+            background: #bbf7d0 !important;
+            border-color: var(--ink) !important;
             opacity: 1 !important;
         }
 
         button.wrong {
-            background: rgba(244, 63, 94, 0.22) !important;
-            border-color: var(--hp-red) !important;
+            background: #fecdd3 !important;
+            border-color: var(--ink) !important;
             opacity: 1 !important;
         }
 
+        /* 解析區 */
         .feedback-box {
-            margin-top: 18px;
+            margin-top: 16px;
             padding: 16px 18px;
-            border-radius: 14px;
-            background: var(--panel-bg);
-            border-left: 4px solid var(--accent);
-            border-top: 1px solid var(--border-subtle);
-            border-right: 1px solid var(--border-subtle);
-            border-bottom: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            background: #ffffff;
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
             display: none;
             line-height: 1.65;
         }
 
         .action-btn {
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            color: #090d16;
-            border: none;
-            padding: 13px 24px;
-            border-radius: 12px;
+            background: var(--shin-red);
+            color: #ffffff;
+            border: 3px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
+            padding: 12px 24px;
+            border-radius: 14px;
             font-size: 1rem;
-            font-weight: 800;
+            font-weight: 900;
             cursor: pointer;
             margin-top: 14px;
             width: 100%;
-            transition: transform 0.15s, filter 0.2s;
+            transition: transform 0.12s;
         }
 
-        .action-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .action-btn:hover { transform: translate(-1px, -1px); }
+        .action-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+
         .hidden { display: none; }
 
         .shortcut-tip {
             text-align: center;
-            color: var(--text-muted);
+            color: #475569;
             font-size: 0.78rem;
+            font-weight: 700;
             margin-top: 14px;
         }
     </style>
 </head>
 <body>
 
+<!-- 春日部蠟筆小新風格背景元素 -->
+<div class="shin-bg" aria-hidden="true">
+    <div class="sun-badge"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="hill-back"></div>
+    <div class="hill-front"></div>
+    <div class="ground-strip"></div>
+</div>
+
 <div class="game-container">
+    <div class="shin-stripe-bar"></div>
+
     <header>
         <div class="title-group">
-            <h1>⚔️ $s$ 域大冒險：拉普拉斯討伐戰</h1>
+            <h1>🖍️ 春日部 $s$ 域大冒險：拉普拉斯討伐戰</h1>
             <p>工程數學(一) 第3章｜打光怪物血量才能推進下一關！</p>
         </div>
         <div class="header-actions">
             <span class="best-badge" id="best-record">🏆 最高紀錄：第 0/7 關</span>
-            <button class="formula-hint-btn" onclick="toggleCheatSheet()">📜 轉換錦囊</button>
+            <button class="formula-hint-btn" onclick="toggleCheatSheet()">📜 小新錦囊</button>
         </div>
     </header>
 
     <div id="cheat-sheet" class="cheat-sheet hidden">
-        <strong>核心公式速查：</strong><br>
+        <strong>✨ 春日部防衛隊・公式小抄：</strong><br>
         • $\mathcal{L}\{1\} = \frac{1}{s}$ &nbsp;|&nbsp; $\mathcal{L}\{t^n\} = \frac{n!}{s^{n+1}}$ &nbsp;|&nbsp; $\mathcal{L}\{e^{at}\} = \frac{1}{s-a} \ (s>a)$<br>
         • $\mathcal{L}\{\sin\omega t\} = \frac{\omega}{s^2+\omega^2}$ &nbsp;|&nbsp; $\mathcal{L}\{\cos\omega t\} = \frac{s}{s^2+\omega^2}$ &nbsp;|&nbsp; $\mathcal{L}\{\sinh at\} = \frac{a}{s^2-a^2}$<br>
         • <strong>第一平移：</strong> $\mathcal{L}\{e^{at}f(t)\} = F(s-a)$ &nbsp;|&nbsp; <strong>乘 $t$ 微分：</strong> $\mathcal{L}\{tf(t)\} = -F'(s)$<br>
@@ -398,8 +554,8 @@
 
     <div class="progress-wrapper">
         <div class="progress-meta">
-            <span id="progress-stage-text">關卡進度：1 / 7</span>
-            <span id="progress-q-text">本關第 1 回合</span>
+            <span id="progress-stage-text">關卡進度：第 1 / 7 關</span>
+            <span id="progress-q-text">本關第 1 回合（怪物歸零才過關）</span>
         </div>
         <div class="stage-dots" id="stage-dots"></div>
     </div>
@@ -407,23 +563,23 @@
     <div id="battle-screen">
         <div class="battle-arena">
             <div class="combatant hero" id="hero-box">
-                <div class="avatar" id="hero-avatar">🧑‍🔧</div>
-                <div><strong>工程師勇者</strong></div>
+                <div class="avatar" id="hero-avatar">👦</div>
+                <div><strong>動感小新勇者</strong></div>
                 <div class="hp-bar-bg"><div class="hp-bar-fill" id="hero-hp-bar" style="width: 100%;"></div></div>
-                <small id="hero-hp-text">HP: 100 / 100</small>
+                <small id="hero-hp-text" style="font-weight: 700;">HP: 100 / 100</small>
             </div>
 
             <div class="center-hud">
                 <span class="stage-badge" id="stage-label">第 1 關</span>
-                <div style="font-size: 1.35rem; margin: 8px 0; font-weight: 800; color: var(--text-muted);">VS</div>
-                <div class="combo-pill" id="combo-badge">🔥 0 連擊</div>
+                <div style="font-size: 1.3rem; margin: 8px 0; font-weight: 900; color: var(--shin-red);">VS</div>
+                <div class="combo-pill" id="combo-badge">⚡ 0 連擊</div>
             </div>
 
             <div class="combatant monster" id="monster-box">
                 <div class="avatar" id="monster-avatar">🟢</div>
                 <div><strong id="monster-name">發散史萊姆</strong></div>
                 <div class="hp-bar-bg"><div class="hp-bar-fill monster-hp" id="monster-hp-bar" style="width: 100%;"></div></div>
-                <small id="monster-hp-text">HP: 100 / 100</small>
+                <small id="monster-hp-text" style="font-weight: 700;">HP: 100 / 100</small>
             </div>
         </div>
 
@@ -438,22 +594,21 @@
         <div class="shortcut-tip">💡 快捷鍵：按 <b>A / B / C / D</b> 選答案，按 <b>Enter</b> 繼續｜選項每次自動隨機洗牌</div>
     </div>
 
-    <div id="end-screen" class="hidden" style="text-align: center; padding: 34px 14px;">
+    <div id="end-screen" class="hidden" style="text-align: center; padding: 30px 14px;">
         <div style="font-size: 4.8rem;" id="end-emoji">🏆</div>
         <h2 id="end-title" style="margin: 12px 0 8px;">恭喜通關！</h2>
-        <p id="end-desc" style="color: var(--text-muted); max-width: 520px; margin: 0 auto 10px; line-height: 1.6;"></p>
-        <p id="end-stats" style="color: var(--gold); font-weight: 700;"></p>
+        <p id="end-desc" style="color: #475569; max-width: 520px; margin: 0 auto 10px; line-height: 1.65; font-weight: 600;"></p>
+        <p id="end-stats" style="color: var(--shin-red); font-weight: 900; font-size: 1.05rem;"></p>
         <button class="action-btn" style="max-width: 320px;" onclick="restartGame()">🔄 再次挑戰</button>
     </div>
 </div>
 
 <script>
-    // 每關配置 4 題題庫，必須答對把怪物 HP 打到 0 才會過關！
     const stages = [
         {
             stageName: "第 1 關・定義與存在性",
-            monsterName: "發散史萊姆",
-            monsterAvatar: "🟢",
+            monsterName: "青椒發散怪",
+            monsterAvatar: "🫑",
             maxHp: 100,
             questions: [
                 {
@@ -490,7 +645,7 @@
                         "$f(t) = \\sinh 3t$"
                     ],
                     ans: 0,
-                    exp: "<strong>解析：</strong>$e^{t^2}$ 的成長速度比任何 $Me^{ct}$ 都快，瑕積分會發散；而 $\\cos(e^t)$ 雖然振盪快但有界（$\\le 1$），因此存在轉換。"
+                    exp: "<strong>解析：</strong>$e^{t^2}$ 的成長速度比任何 $Me^{ct}$ 都快，瑕積分會發散；而 $\\cos(e^t)$ 雖然振盪快但有界，因此存在轉換。"
                 },
                 {
                     tag: "由定義算分段函數",
@@ -508,7 +663,7 @@
         },
         {
             stageName: "第 2 關・基本表與恆等式",
-            monsterName: "三角蝙蝠",
+            monsterName: "動感蝙蝠俠",
             monsterAvatar: "🦇",
             maxHp: 100,
             questions: [
@@ -564,8 +719,8 @@
         },
         {
             stageName: "第 3 關・第一平移與配方",
-            monsterName: "阻尼石像鬼",
-            monsterAvatar: "🗿",
+            monsterName: "肥嘟嘟左衛門",
+            monsterAvatar: "🐷",
             maxHp: 120,
             questions: [
                 {
@@ -620,8 +775,8 @@
         },
         {
             stageName: "第 4 關・微分定理與部分分式",
-            monsterName: "初值九頭蛇",
-            monsterAvatar: "🐉",
+            monsterName: "園長先生巨龍",
+            monsterAvatar: "🦖",
             maxHp: 120,
             questions: [
                 {
@@ -676,7 +831,7 @@
         },
         {
             stageName: "第 5 關・步階函數與分段外力",
-            monsterName: "延遲巨像",
+            monsterName: "康打姆機器人",
             monsterAvatar: "🤖",
             maxHp: 100,
             questions: [
@@ -720,8 +875,8 @@
         },
         {
             stageName: "第 6 關・脈衝與摺積定理",
-            monsterName: "共振幽靈",
-            monsterAvatar: "👻",
+            monsterName: "妮妮兔子暴走怪",
+            monsterAvatar: "🐰",
             maxHp: 100,
             questions: [
                 {
@@ -830,7 +985,6 @@
     let currentShuffledAns = 0;
     let stageDeck = [];
 
-    // 洗牌函式 (Fisher-Yates)
     function shuffleArray(arr) {
         const copy = [...arr];
         for (let i = copy.length - 1; i > 0; i--) {
@@ -845,14 +999,14 @@
     }
 
     function loadBestRecord() {
-        const best = Number(localStorage.getItem("laplace_best_stage_v3") || 0);
+        const best = Number(localStorage.getItem("laplace_best_stage_shin") || 0);
         document.getElementById("best-record").innerText = `🏆 最高紀錄：第 ${best}/${stages.length} 關`;
     }
 
     function saveBestRecord(clearedStagesCount) {
-        const prev = Number(localStorage.getItem("laplace_best_stage_v3") || 0);
+        const prev = Number(localStorage.getItem("laplace_best_stage_shin") || 0);
         if (clearedStagesCount > prev) {
-            localStorage.setItem("laplace_best_stage_v3", String(clearedStagesCount));
+            localStorage.setItem("laplace_best_stage_shin", String(clearedStagesCount));
             loadBestRecord();
         }
     }
@@ -897,7 +1051,6 @@
         }
         const qObj = stageDeck.pop();
 
-        // 隨機打亂選項並記住正確答案新位置
         const indexedOptions = qObj.options.map((text, idx) => ({
             text,
             isCorrect: idx === qObj.ans
@@ -909,7 +1062,7 @@
         document.getElementById("stage-label").innerText = stage.stageName.split("・")[0];
         document.getElementById("monster-name").innerText = stage.monsterName;
         document.getElementById("monster-avatar").innerText = stage.monsterAvatar;
-        document.getElementById("combo-badge").innerText = `🔥 ${combo} 連擊`;
+        document.getElementById("combo-badge").innerText = `⚡ ${combo} 連擊`;
 
         updateHpUI();
 
@@ -950,11 +1103,11 @@
             btnElement.classList.add("correct");
             monsterHp = Math.max(0, monsterHp - totalDmg);
             triggerShake("monster-avatar");
-            spawnFloatText("monster-box", `-${totalDmg} HP`, "#4ade80");
+            spawnFloatText("monster-box", `-${totalDmg} HP`, "#16a34a");
 
             const comboMsg = bonusDmg > 0 ? `（含 ${combo} 連擊加成 +${bonusDmg}！）` : "";
             document.getElementById("feedback-text").innerHTML =
-                `<span style="color: var(--hp-green); font-weight: 800;">⚔️ 命中弱點！對 ${stage.monsterName} 造成 ${totalDmg} 點傷害${comboMsg}</span><br><br>${explanation}`;
+                `<span style="color: #15803d; font-weight: 900;">💥 動感光束命中！對 ${stage.monsterName} 造成 ${totalDmg} 點傷害${comboMsg}</span><br><br>${explanation}`;
         } else {
             combo = 0;
             const dmgToHero = 25;
@@ -962,13 +1115,13 @@
             buttons[currentShuffledAns].classList.add("correct");
             heroHp = Math.max(0, heroHp - dmgToHero);
             triggerShake("hero-avatar");
-            spawnFloatText("hero-box", `-${dmgToHero} HP`, "#fb7185");
+            spawnFloatText("hero-box", `-${dmgToHero} HP`, "#dc2626");
 
             document.getElementById("feedback-text").innerHTML =
-                `<span style="color: var(--hp-red); font-weight: 800;">💥 算錯被反擊！受到 ${dmgToHero} 點傷害（怪物血量未減少，請繼續攻擊！）</span><br><br>${explanation}`;
+                `<span style="color: #dc2626; font-weight: 900;">😭 嗚哇～算錯被反擊！受到 ${dmgToHero} 點傷害（怪物血量未減少，請繼續加油！）</span><br><br>${explanation}`;
         }
 
-        document.getElementById("combo-badge").innerText = `🔥 ${combo} 連擊`;
+        document.getElementById("combo-badge").innerText = `⚡ ${combo} 連擊`;
         updateHpUI();
 
         const nextBtn = document.getElementById("next-btn");
@@ -987,14 +1140,12 @@
     }
 
     function nextTurn() {
-        // 1. 先檢查勇者是否陣亡
         if (heroHp <= 0) {
             saveBestRecord(currentStageIdx);
             showEndScreen(false);
             return;
         }
 
-        // 2. 只有怪物 HP <= 0 才進入下一關！
         if (monsterHp <= 0) {
             currentStageIdx++;
             saveBestRecord(currentStageIdx);
@@ -1008,9 +1159,8 @@
             monsterHp = stages[currentStageIdx].maxHp;
             initStageDeck(currentStageIdx);
             heroHp = Math.min(HERO_MAX_HP, heroHp + 20);
-            spawnFloatText("hero-box", "+20 HP 休整", "#38bdf8");
+            spawnFloatText("hero-box", "+20 HP 巧克力餅乾", "#0284c7");
         } else {
-            // 怪物還沒死，留在本關繼續下一回合
             turnInStage++;
         }
 
@@ -1041,15 +1191,15 @@
 
         if (isWin) {
             document.getElementById("end-emoji").innerText = "🏆";
-            document.getElementById("end-title").innerText = "全關卡制霸！成功討伐極點大魔王！";
+            document.getElementById("end-title").innerText = "春日部大勝利！成功討伐極點大魔王！";
             document.getElementById("end-desc").innerText =
-                "你憑真本事打倒了所有 $s$ 域怪物，沒有任何一隻放水過關！小考 3 穩穩拿下！";
+                "你靠實力把每一隻怪物血量都打到歸零，動感超人都要對你比讚了！小考 3 一定沒問題！";
             document.getElementById("end-stats").innerText = `剩餘血量：${heroHp} HP｜最終連擊：${combo}`;
         } else {
-            document.getElementById("end-emoji").innerText = "💀";
-            document.getElementById("end-title").innerText = "挑戰失敗，卡在時域了！";
+            document.getElementById("end-emoji").innerText = "😭";
+            document.getElementById("end-title").innerText = "挑戰失敗，被青椒與微分夾擊了！";
             document.getElementById("end-desc").innerText =
-                "別氣餒！善用右上角的「轉換錦囊」，特別留意正負號、常數除以 ω 以及終值定理的極點條件，再戰一場！";
+                "別氣餒！點開右上角的「小新錦囊」確認公式，留意正負號與平移規則，再挑戰一次吧！";
             document.getElementById("end-stats").innerText = `抵達關卡：第 ${currentStageIdx + 1} / ${stages.length} 關`;
         }
         MathJax.typesetPromise([endScreen]);

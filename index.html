@@ -16,8 +16,6 @@
             --ink: #1e293b;
             --shin-red: #ef4444;
             --shin-yellow: #fde047;
-            --sky-top: #38bdf8;
-            --sky-bot: #bae6fd;
             --hp-green: #22c55e;
         }
 
@@ -50,7 +48,6 @@
             position: relative;
         }
 
-        /* 頂部資訊列 */
         .top-bar {
             background: repeating-linear-gradient(90deg, #ef4444 0px, #ef4444 26px, #facc15 26px, #facc15 52px);
             border-bottom: 4px solid var(--ink);
@@ -102,7 +99,6 @@
         }
         .btn-mini:active { transform: translate(2px, 2px); box-shadow: none; }
 
-        /* 公式錦囊 */
         .cheat-sheet {
             background: #fef9c3;
             border-bottom: 3px solid var(--ink);
@@ -111,7 +107,6 @@
             line-height: 1.65;
         }
 
-        /* 跑酷主舞台 */
         .stage-viewport {
             position: relative;
             width: 100%;
@@ -127,7 +122,6 @@
             cursor: pointer;
         }
 
-        /* 狀態疊加層 (血量與魔王血條) */
         .hud-overlay {
             position: absolute;
             top: 12px;
@@ -173,7 +167,6 @@
 
         .boss-fill { background: var(--shin-red); }
 
-        /* 底部觸控操作提示條 */
         .control-bar {
             background: #1e293b;
             color: #f8fafc;
@@ -199,7 +192,6 @@
         }
         .ctrl-btn:active { transform: translate(2px, 2px); box-shadow: none; }
 
-        /* 遭遇魔王時的拉普拉斯時間凍結解題彈窗 */
         .quiz-modal {
             position: absolute;
             inset: 0;
@@ -328,7 +320,6 @@
             white-space: nowrap;
         }
 
-        /* 開始 / 結束全畫面遮罩 */
         .center-screen {
             position: absolute;
             inset: 0;
@@ -362,7 +353,6 @@
 <body>
 
 <div class="game-shell">
-    <!-- 頂部資訊列 -->
     <div class="top-bar">
         <div class="title-pill">🏃‍♂️ $s$ 域跑酷大冒險：拉普拉斯邊跑邊闖關</div>
         <div class="hud-group">
@@ -372,18 +362,15 @@
         </div>
     </div>
 
-    <!-- 公式小抄 -->
     <div id="cheat-sheet" class="cheat-sheet hidden">
         <strong>✨ 跑酷勇者・拉普拉斯轉換速查表：</strong><br>
         • $\mathcal{L}\{1\}=\frac{1}{s}$ ｜ $\mathcal{L}\{t^n\}=\frac{n!}{s^{n+1}}$ ｜ $\mathcal{L}\{e^{at}\}=\frac{1}{s-a} \ (s>a)$ ｜ $\mathcal{L}\{\sin\omega t\}=\frac{\omega}{s^2+\omega^2}$ ｜ $\mathcal{L}\{\cos\omega t\}=\frac{s}{s^2+\omega^2}$<br>
         • <strong>第一平移：</strong> $\mathcal{L}\{e^{at}f(t)\}=F(s-a)$ ｜ <strong>微分：</strong> $\mathcal{L}\{f'\}=sF-f(0)$ ｜ <strong>第二平移：</strong> $\mathcal{L}\{f(t-a)u(t-a)\}=e^{-as}F(s)$ ｜ $\mathcal{L}\{\delta(t-a)\}=e^{-as}$
     </div>
 
-    <!-- 跑酷主畫面 -->
     <div class="stage-viewport">
         <canvas id="runnerCanvas" width="920" height="340"></canvas>
 
-        <!-- 血量與魔王血條 HUD -->
         <div class="hud-overlay">
             <div class="status-box">
                 <div class="status-label">
@@ -402,22 +389,20 @@
             </div>
         </div>
 
-        <!-- 開始 / 結束畫面 -->
         <div class="center-screen" id="cover-screen">
             <div style="font-size: 4rem;" id="cover-emoji">🏃‍♂️⚡</div>
-            <h2 id="cover-title" style="margin: 8px 0;">邊跑酷邊打敗拉普拉斯魔王！</h2>
+            <h2 id="cover-title" style="margin: 8px 0;">長距離跑酷＋魔王一擊必殺！</h2>
             <p id="cover-desc" style="max-width: 540px; color: #475569; font-weight: 700; line-height: 1.6; margin: 4px 0;">
-                操控勇者跳躍閃避地刺、跨越深淵、吃餅乾補血！<br>
-                每衝刺一段距離就會撞見關卡魔王，答對拉普拉斯題目即可發射「動感光波」轟飛魔王！
+                先盡情享受長距離跳躍跑酷、踩空中平台、吃星星與餅乾！<br>
+                衝刺抵達關底遇到守門魔王時，只要答對 1 題拉普拉斯轉換就能發射「超絕動感光波」秒殺過關！
             </p>
             <button class="big-start-btn" id="cover-btn" onclick="startNewRun()">🚀 開始跑酷闖關</button>
         </div>
 
-        <!-- 遭遇魔王時的解題攻擊視窗 -->
         <div class="quiz-modal hidden" id="quiz-modal">
             <div class="quiz-card">
                 <div class="quiz-top">
-                    <span class="boss-alert" id="quiz-boss-badge">⚠️ 遭遇守門魔王！解題發動攻擊！</span>
+                    <span class="boss-alert" id="quiz-boss-badge">⚠️ 抵達關底守門魔王！答對發動必殺一擊！</span>
                     <span style="font-size: 0.82rem; font-weight: 800; color: #475569;" id="quiz-topic-text">定義與加權窗</span>
                 </div>
                 <div class="q-body" id="quiz-q-text">題目載入中...</div>
@@ -430,7 +415,6 @@
         </div>
     </div>
 
-    <!-- 底部操作列 -->
     <div class="control-bar">
         <div style="font-size: 0.86rem; font-weight: 700;">
             🎮 操作：<b>點擊畫面 / 空白鍵 / ↑</b> 跳躍（支援二段跳！）｜答題按 <b>A / B / C / D</b>
@@ -447,7 +431,8 @@
             bossName: "🫑 青椒發散怪",
             bossIcon: "🫑",
             bossHp: 100,
-            speed: 310,
+            runDistance: 2100, // 跑酷距離大幅拉長！
+            speed: 320,
             skyTop: "#38bdf8",
             skyBot: "#bae6fd",
             groundColor: "#22c55e",
@@ -495,7 +480,8 @@
             bossName: "🦇 三角蝙蝠王",
             bossIcon: "🦇",
             bossHp: 100,
-            speed: 335,
+            runDistance: 2250,
+            speed: 345,
             skyTop: "#60a5fa",
             skyBot: "#dbeafe",
             groundColor: "#16a34a",
@@ -543,7 +529,8 @@
             bossName: "🐷 肥嘟嘟左衛門",
             bossIcon: "🐷",
             bossHp: 100,
-            speed: 355,
+            runDistance: 2400,
+            speed: 365,
             skyTop: "#fb923c",
             skyBot: "#fed7aa",
             groundColor: "#65a30d",
@@ -591,7 +578,8 @@
             bossName: "🐉 初值九頭蛇",
             bossIcon: "🐉",
             bossHp: 100,
-            speed: 375,
+            runDistance: 2550,
+            speed: 385,
             skyTop: "#818cf8",
             skyBot: "#c7d2fe",
             groundColor: "#059669",
@@ -634,7 +622,8 @@
             bossName: "🤖 康打姆機器人",
             bossIcon: "🤖",
             bossHp: 100,
-            speed: 395,
+            runDistance: 2700,
+            speed: 405,
             skyTop: "#34d399",
             skyBot: "#a7f3d0",
             groundColor: "#047857",
@@ -682,7 +671,8 @@
             bossName: "👻 共振幽靈王",
             bossIcon: "👻",
             bossHp: 100,
-            speed: 415,
+            runDistance: 2850,
+            speed: 420,
             skyTop: "#a78bfa",
             skyBot: "#ede9fe",
             groundColor: "#4f46e5",
@@ -729,8 +719,9 @@
             name: "最終關 7：極點大魔王",
             bossName: "👹 極點大魔王",
             bossIcon: "👹",
-            bossHp: 150,
-            speed: 435,
+            bossHp: 200, // 最終魔王需答對2題擊破
+            runDistance: 3000,
+            speed: 440,
             skyTop: "#f43f5e",
             skyBot: "#fecdd3",
             groundColor: "#be123c",
@@ -801,31 +792,28 @@
     let bossHp = 100;
     let bossMaxHp = 100;
 
-    // 玩家角色物理
     const hero = {
         x: 130,
         y: GROUND_Y,
         vy: 0,
-        radius: 22,
         jumpsLeft: 2,
         invulnTimer: 0,
         runCycle: 0
     };
 
-    // 關卡魔王在前方等待的機制
-    let distUntilBoss = 720; // 再跑多少像素會遇見魔王
-    let bossEntity = null;   // 畫面上出現的魔王物件
-    let beamAnim = 0;        // 動感光波動畫
+    let stageTotalDist = 2100;
+    let distUntilBoss = 2100;
+    let bossEntity = null;
+    let beamAnim = 0;
 
-    // 障礙物、深淵、道具與粒子
     let obstacles = []; // { type: 'spike' | 'pit', x, w, h }
+    let platforms = []; // { x, y, w } 空中浮動平台，讓跑酷更好玩！
     let pickups = [];   // { type: 'star' | 'cookie', x, y, collected }
     let floatTexts = [];
     let spawnCooldown = 0.8;
     let cloudOffset = 0;
     let hillOffset = 0;
 
-    // 題庫狀態
     let stageDeck = [];
     let currentShuffledAns = 0;
     let answeredQuiz = false;
@@ -849,13 +837,13 @@
     function triggerJump() {
         if (gameState !== "RUNNING") return;
         if (hero.jumpsLeft > 0) {
-            hero.vy = hero.jumpsLeft === 2 ? -640 : -560;
+            hero.vy = hero.jumpsLeft === 2 ? -645 : -565;
             hero.jumpsLeft--;
             addFloatText(hero.x, hero.y - 45, hero.jumpsLeft === 1 ? "跳！" : "二段跳！", "#0284c7");
         }
     }
 
-    canvas.addEventListener("mousedown", e => {
+    canvas.addEventListener("mousedown", () => {
         if (gameState === "RUNNING") triggerJump();
     });
     canvas.addEventListener("touchstart", e => {
@@ -884,7 +872,7 @@
         }
     });
 
-    // ==================== 4. 關卡與跑酷流程 ====================
+    // ==================== 4. 關卡與跑酷物件生成 ====================
     function startNewRun() {
         stageIdx = 0;
         score = 0;
@@ -899,9 +887,11 @@
         const st = stages[stageIdx];
         bossHp = st.bossHp;
         bossMaxHp = st.bossHp;
-        distUntilBoss = 760;
+        stageTotalDist = st.runDistance;
+        distUntilBoss = st.runDistance;
         bossEntity = null;
         obstacles = [];
+        platforms = [];
         pickups = [];
         spawnCooldown = 0.7;
         stageDeck = shuffleArray(st.questions);
@@ -919,12 +909,11 @@
     }
 
     function spawnTrackEntity() {
-        const st = stages[stageIdx];
-        // 若魔王快出現了，就不再生成障礙物，讓玩家安心準備迎戰
-        if (distUntilBoss < 260 || bossEntity) return;
+        // 快遇到魔王時停止生成障礙物
+        if (distUntilBoss < 340 || bossEntity) return;
 
         const roll = Math.random();
-        if (roll < 0.48) {
+        if (roll < 0.36) {
             // 微分地刺障礙
             obstacles.push({
                 type: "spike",
@@ -932,21 +921,28 @@
                 w: 36,
                 h: 38
             });
-            // 上方放星星鼓勵跳躍吃分
             pickups.push({ type: "star", x: W + 58, y: GROUND_Y - 95, collected: false });
-        } else if (roll < 0.82) {
+        } else if (roll < 0.68) {
             // 積分深淵坑洞
-            const pitW = 95 + Math.random() * 35;
+            const pitW = 95 + Math.random() * 40;
             obstacles.push({
                 type: "pit",
                 x: W + 40,
                 w: pitW,
                 h: 65
             });
-            pickups.push({ type: "star", x: W + 40 + pitW / 2, y: GROUND_Y - 105, collected: false });
+            pickups.push({ type: "star", x: W + 40 + pitW / 2, y: GROUND_Y - 108, collected: false });
+        } else if (roll < 0.88) {
+            // 空中浮動平台＋一排星星
+            const platW = 140;
+            const platY = GROUND_Y - 82;
+            platforms.push({ x: W + 40, y: platY, w: platW });
+            pickups.push({ type: "star", x: W + 75, y: platY - 26, collected: false });
+            pickups.push({ type: "star", x: W + 115, y: platY - 26, collected: false });
+            pickups.push({ type: "star", x: W + 155, y: platY - 26, collected: false });
         } else {
             // 補血巧克力餅乾
-            pickups.push({ type: "cookie", x: W + 50, y: GROUND_Y - 55, collected: false });
+            pickups.push({ type: "cookie", x: W + 50, y: GROUND_Y - 58, collected: false });
         }
     }
 
@@ -984,45 +980,60 @@
             }
         }
 
-        // 重力與跳躍
+        const prevY = hero.y;
         hero.vy += 1680 * dt;
         hero.y += hero.vy * dt;
 
-        if (!overPit && hero.y >= GROUND_Y) {
+        // 空中浮動平台單向踩踏判定
+        let landedOnPlatform = false;
+        if (hero.vy >= 0) {
+            for (const pl of platforms) {
+                if (hero.x >= pl.x - 10 && hero.x <= pl.x + pl.w + 10) {
+                    if (prevY <= pl.y + 8 && hero.y >= pl.y) {
+                        hero.y = pl.y;
+                        hero.vy = 0;
+                        hero.jumpsLeft = 2;
+                        landedOnPlatform = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // 地面著地判定
+        if (!landedOnPlatform && !overPit && hero.y >= GROUND_Y) {
             hero.y = GROUND_Y;
             hero.vy = 0;
             hero.jumpsLeft = 2;
         }
 
-        // 掉進深淵！
+        // 掉進深淵判定
         if (hero.y > H + 25) {
-            heroHp = Math.max(0, heroHp - 35);
+            heroHp = Math.max(0, heroHp - 30);
             updateHud();
             if (heroHp <= 0) {
                 triggerGameOver(false);
                 return;
             }
-            // 拉回地面並給無敵時間
-            hero.y = GROUND_Y - 90;
+            hero.y = GROUND_Y - 95;
             hero.vy = 0;
             hero.jumpsLeft = 2;
             hero.invulnTimer = 1.6;
-            obstacles = obstacles.filter(ob => ob.x > hero.x + 180 || ob.x + ob.w < hero.x - 50);
-            addFloatText(hero.x, 150, "掉進深淵 -35 HP!", "#ef4444");
+            obstacles = obstacles.filter(ob => ob.x > hero.x + 190 || ob.x + ob.w < hero.x - 50);
+            addFloatText(hero.x, 150, "掉進深淵 -30 HP!", "#ef4444");
         }
 
-        // 生成障礙物與推進魔王距離
+        // 生成賽道物件與推進魔王距離
         spawnCooldown -= dt;
         if (spawnCooldown <= 0) {
             spawnTrackEntity();
-            spawnCooldown = 1.15 + Math.random() * 0.55;
+            spawnCooldown = 1.1 + Math.random() * 0.5;
         }
 
         if (!bossEntity) {
             distUntilBoss -= spd * dt;
             score += Math.floor(spd * dt * 0.08);
             if (distUntilBoss <= 0) {
-                // 召喚關卡魔王到畫面右側
                 bossEntity = {
                     x: W + 60,
                     y: GROUND_Y,
@@ -1031,7 +1042,6 @@
                 };
             }
         } else {
-            // 魔王進場到固定位置後觸發解題戰鬥！
             if (bossEntity.x > 690) {
                 bossEntity.x -= spd * 0.9 * dt;
             } else {
@@ -1040,14 +1050,17 @@
             }
         }
 
-        // 更新障礙物移動與碰撞
+        // 移動障礙物、平台與碰撞
         obstacles.forEach(ob => (ob.x -= spd * dt));
         obstacles = obstacles.filter(ob => ob.x + ob.w > -60);
 
+        platforms.forEach(pl => (pl.x -= spd * dt));
+        platforms = platforms.filter(pl => pl.x + pl.w > -60);
+
         for (const ob of obstacles) {
             if (ob.type === "spike" && hero.invulnTimer <= 0) {
-                const hitX = Math.abs(hero.x - (ob.x + ob.w / 2)) < 24;
-                const hitY = hero.y > GROUND_Y - ob.h + 4;
+                const hitX = Math.abs(hero.x - (ob.x + ob.w / 2)) < 23;
+                const hitY = hero.y > GROUND_Y - ob.h + 5;
                 if (hitX && hitY) {
                     heroHp = Math.max(0, heroHp - 20);
                     hero.invulnTimer = 1.2;
@@ -1061,7 +1074,7 @@
             }
         }
 
-        // 更新道具收集
+        // 收集星星與補血餅乾
         pickups.forEach(pk => (pk.x -= spd * dt));
         for (const pk of pickups) {
             if (!pk.collected && Math.hypot(hero.x - pk.x, (hero.y - 20) - pk.y) < 38) {
@@ -1077,7 +1090,6 @@
         }
         pickups = pickups.filter(pk => !pk.collected && pk.x > -40);
 
-        // 浮動文字
         floatTexts.forEach(ft => {
             ft.y -= 35 * dt;
             ft.life -= dt;
@@ -1087,7 +1099,7 @@
         updateHud();
     }
 
-    // ==================== 6. 遭遇魔王解題互動 ====================
+    // ==================== 6. 遭遇魔王解題互動（一題高傷害） ====================
     function openBossQuiz() {
         gameState = "QUIZ";
         answeredQuiz = false;
@@ -1098,12 +1110,11 @@
         }
         const qObj = stageDeck.pop();
 
-        // 選項隨機洗牌
         const indexed = qObj.options.map((text, idx) => ({ text, isCorrect: idx === qObj.ans }));
         const shuffled = shuffleArray(indexed);
         currentShuffledAns = shuffled.findIndex(item => item.isCorrect);
 
-        document.getElementById("quiz-boss-badge").innerText = `⚠️ 遭遇【${st.bossName}】！答對發射動感光波！`;
+        document.getElementById("quiz-boss-badge").innerText = `⚠️ 抵達關底【${st.bossName}】！答對發動必殺一擊！`;
         document.getElementById("quiz-topic-text").innerText = `${st.name}・${qObj.tag}`;
         document.getElementById("quiz-q-text").innerHTML = qObj.q;
 
@@ -1131,17 +1142,17 @@
 
         const expText = document.getElementById("quiz-exp-text");
         if (selectedIdx === currentShuffledAns) {
-            const dmg = 50;
+            const dmg = 100; // 一題 100 傷害，一般關卡直接秒殺過關！
             bossHp = Math.max(0, bossHp - dmg);
-            score += 150;
+            score += 200;
             btnEl.classList.add("correct");
-            expText.innerHTML = `<strong style="color:#15803d;">⚡ 動感光波命中！對魔王造成 ${dmg} 傷害（+150分）！</strong><br>${exp}`;
+            expText.innerHTML = `<strong style="color:#15803d;">⚡ 超絕動感光波命中！造成 ${dmg} 必殺傷害（+200分）！</strong><br>${exp}`;
         } else {
             const selfDmg = 20;
             heroHp = Math.max(0, heroHp - selfDmg);
             btnEl.classList.add("wrong");
             btns[currentShuffledAns].classList.add("correct");
-            expText.innerHTML = `<strong style="color:#dc2626;">💥 算錯被魔王反擊 -${selfDmg} HP（魔王血量未減少）！</strong><br>${exp}`;
+            expText.innerHTML = `<strong style="color:#dc2626;">💥 算錯被魔王反擊 -${selfDmg} HP（需繼續向前跑酷蓄力再戰）！</strong><br>${exp}`;
         }
 
         updateHud();
@@ -1157,12 +1168,10 @@
             return;
         }
 
-        // 發射光波特效
-        beamAnim = 0.55;
+        beamAnim = 0.6;
 
         if (bossHp <= 0) {
-            // 擊敗本關魔王，進入下一關！
-            addFloatText(680, 180, "魔王擊飛！過關！", "#16a34a");
+            addFloatText(680, 180, "魔王秒殺擊飛！過關！", "#16a34a");
             if (stageIdx + 1 >= stages.length) {
                 triggerGameOver(true);
                 return;
@@ -1172,9 +1181,10 @@
             addFloatText(hero.x, 160, "進入下一關 +20 HP!", "#0284c7");
             gameState = "RUNNING";
         } else {
-            // 魔王還沒死，退回前方繼續跑酷一段距離後再次對決！
+            // 魔王還沒倒下（答錯或最終關第1題），繼續長距離跑酷一段時間後再對決
             bossEntity = null;
-            distUntilBoss = 580;
+            stageTotalDist = 1650;
+            distUntilBoss = 1650;
             hero.invulnTimer = 1.2;
             gameState = "RUNNING";
         }
@@ -1208,12 +1218,11 @@
         document.getElementById("boss-hp-bar").style.width = `${(bossHp / bossMaxHp) * 100}%`;
     }
 
-    // ==================== 7. 畫面渲染 (蠟筆小新童趣跑酷風) ====================
+    // ==================== 7. 畫面渲染 ====================
     function renderRunner() {
         const st = stages[stageIdx];
         ctx.clearRect(0, 0, W, H);
 
-        // 天空漸層
         const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
         sky.addColorStop(0, st.skyTop);
         sky.addColorStop(1, st.skyBot);
@@ -1244,7 +1253,7 @@
             ctx.stroke();
         }
 
-        // 繪製地面（避開深淵坑洞）
+        // 地面
         ctx.fillStyle = st.groundColor;
         ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
         ctx.beginPath();
@@ -1252,7 +1261,16 @@
         ctx.lineTo(W, GROUND_Y);
         ctx.stroke();
 
-        // 繪製深淵與微分地刺
+        // 空中浮動平台
+        platforms.forEach(pl => {
+            ctx.fillStyle = "#facc15";
+            ctx.strokeStyle = "#1e293b";
+            ctx.lineWidth = 3;
+            ctx.fillRect(pl.x, pl.y, pl.w, 14);
+            ctx.strokeRect(pl.x, pl.y, pl.w, 14);
+        });
+
+        // 深淵與微分地刺
         obstacles.forEach(ob => {
             if (ob.type === "pit") {
                 ctx.fillStyle = "#0f172a";
@@ -1273,7 +1291,7 @@
             }
         });
 
-        // 繪製星星與餅乾道具
+        // 道具
         pickups.forEach(pk => {
             if (pk.collected) return;
             ctx.font = "28px sans-serif";
@@ -1281,23 +1299,23 @@
             ctx.fillText(pk.type === "star" ? "⭐" : "🍪", pk.x, pk.y);
         });
 
-        // 繪製前方魔王進度提示條
+        // 關卡進度條
         if (!bossEntity && gameState === "RUNNING") {
-            const pct = Math.max(0, Math.min(1, 1 - distUntilBoss / 760));
-            ctx.fillStyle = "rgba(255,255,255,0.85)";
-            ctx.fillRect(W / 2 - 120, 62, 240, 14);
+            const pct = Math.max(0, Math.min(1, 1 - distUntilBoss / stageTotalDist));
+            ctx.fillStyle = "rgba(255,255,255,0.88)";
+            ctx.fillRect(W / 2 - 125, 62, 250, 14);
             ctx.fillStyle = "#f59e0b";
-            ctx.fillRect(W / 2 - 120, 62, 240 * pct, 14);
+            ctx.fillRect(W / 2 - 125, 62, 250 * pct, 14);
             ctx.strokeStyle = "#1e293b";
             ctx.lineWidth = 2;
-            ctx.strokeRect(W / 2 - 120, 62, 240, 14);
+            ctx.strokeRect(W / 2 - 125, 62, 250, 14);
             ctx.font = "900 12px 'Noto Sans TC', sans-serif";
             ctx.fillStyle = "#1e293b";
             ctx.textAlign = "center";
-            ctx.fillText(`距離魔王出現：${Math.max(0, Math.ceil(distUntilBoss / 10))} m`, W / 2, 57);
+            ctx.fillText(`關底魔王距離：${Math.max(0, Math.ceil(distUntilBoss / 10))} m`, W / 2, 57);
         }
 
-        // 繪製關卡魔王
+        // 魔王
         if (bossEntity) {
             const bounce = Math.sin(performance.now() / 160) * 6;
             ctx.font = "64px sans-serif";
@@ -1305,20 +1323,20 @@
             ctx.fillText(bossEntity.icon, bossEntity.x, bossEntity.y - 10 + bounce);
         }
 
-        // 動感光波特效
+        // 光波特效
         if (beamAnim > 0) {
             ctx.save();
-            ctx.fillStyle = "rgba(56, 189, 248, 0.8)";
-            ctx.fillRect(hero.x + 20, hero.y - 36, 620, 24);
+            ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+            ctx.fillRect(hero.x + 20, hero.y - 38, 620, 28);
             ctx.fillStyle = "#ffffff";
-            ctx.fillRect(hero.x + 20, hero.y - 29, 620, 10);
+            ctx.fillRect(hero.x + 20, hero.y - 30, 620, 12);
             ctx.restore();
         }
 
-        // 繪製跑酷勇者（無敵時閃爍）
+        // 勇者
         const blink = hero.invulnTimer > 0 && Math.floor(hero.invulnTimer * 14) % 2 === 0;
         if (!blink) {
-            const runBob = hero.y >= GROUND_Y ? Math.abs(Math.sin(hero.runCycle)) * 6 : 0;
+            const runBob = hero.vy === 0 ? Math.abs(Math.sin(hero.runCycle)) * 6 : 0;
             ctx.font = "44px sans-serif";
             ctx.textAlign = "center";
             ctx.fillText("👦", hero.x, hero.y - 4 - runBob);

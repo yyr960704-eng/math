@@ -1,428 +1,688 @@
-```html
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpinLab｜旋轉平台彈性繫繩與斷裂安全模擬</title>
+  <title>SpinLab｜旋轉平台彈性繫繩與斷裂安全模擬（例題 3-16 &amp; 3-17）</title>
   <style>
-    /* =========================================================================
-       深色工程儀表板設計系統 (零外部相依，純 CSS)
-       ========================================================================= */
     :root {
-      --bg-main: #0b1120;
-      --bg-card: #131c31;
-      --bg-card-alt: #18233d;
-      --bg-canvas: #090f1d;
-      --border: #1e2d4a;
-      --border-light: #2a3d63;
-      --text-main: #e2e8f0;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
+      --bg: #0b1120;
+      --card: #131c31;
+      --elev: #18243e;
+      --border: #243452;
       --cyan: #38bdf8;
-      --amber: #f59e0b;
       --emerald: #34d399;
+      --amber: #f59e0b;
       --rose: #fb7185;
-      --violet: #a78bfa;
-      --font-sans: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
-      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --white: #f8fafc;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      font-family: var(--font-sans);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at 15% 0%, #15223d 0%, var(--bg) 55%);
+      color: var(--text);
       line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
       padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
     }
-
-    /* 卡片基礎樣式 */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      overflow: hidden;
+    .container { max-width: 1240px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 16px 20px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 16px; border-top: 3px solid var(--cyan);
     }
-
-    .card-header {
-      padding: 12px 16px;
-      background: rgba(24, 35, 61, 0.7);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+    .title-group h1 { font-size: 1.5rem; color: var(--white); letter-spacing: 0.3px; }
+    .title-group h1 span { color: var(--cyan); }
+    .title-group p { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      font-size: 0.78rem; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+      background: var(--elev); border: 1px solid var(--border); color: var(--cyan);
     }
+    .badge.warn { color: var(--rose); border-color: rgba(251,113,133,0.45); }
 
-    .card-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #f1f5f9;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-    .dot-cyan { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
-    .dot-emerald { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-    .dot-amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-    .dot-rose { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
-
-    /* =========================================================================
-       1. 頂部標題列與快捷控制列
-       ========================================================================= */
-    .top-header {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .header-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(52, 211, 153, 0.14));
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand h1 {
-      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: -0.02em;
-    }
-
-    .brand p {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .status-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    /* 物理模式切換開關 */
-    .mode-switch {
-      display: inline-flex;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 3px;
-      gap: 3px;
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: var(--font-sans);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .mode-btn.active {
-      background: rgba(56, 189, 248, 0.2);
-      color: #e0f2fe;
-      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.5);
-    }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border: 1px solid;
-      transition: all 0.25s ease;
-    }
-
-    .status-safe {
-      background: rgba(52, 211, 153, 0.12);
-      border-color: rgba(52, 211, 153, 0.45);
-      color: #6ee7b7;
-    }
-
-    .status-warn {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.5);
-      color: #fcd34d;
-    }
-
-    .status-danger {
-      background: rgba(251, 113, 133, 0.18);
-      border-color: rgba(251, 113, 133, 0.65);
-      color: #fda4af;
-      animation: pulseBorder 1.2s infinite;
-    }
-
-    @keyframes pulseBorder {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.4); }
-      50% { box-shadow: 0 0 0 6px rgba(251, 113, 133, 0); }
-    }
-
-    /* 模式對比說明條 */
-    .mode-note {
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.8rem;
-      color: #bae6fd;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .mode-note strong {
-      color: #ffffff;
-    }
-
-    /* 快捷按鈕列 */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .btn-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-family: var(--font-sans);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--border-light);
-      background: var(--bg-card-alt);
-      color: var(--text-main);
-      transition: all 0.15s ease;
-      user-select: none;
-    }
-
-    .btn:hover {
-      background: #203052;
-      border-color: #3b5280;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #0ea5e9);
-      border-color: #38bdf8;
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #0369a1, #0284c7);
-    }
-
-    .btn-amber {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
-    }
-
-    .btn-amber:hover {
-      background: rgba(245, 158, 11, 0.24);
-    }
-
-    .btn-rose {
-      background: rgba(251, 113, 133, 0.14);
-      border-color: rgba(251, 113, 133, 0.45);
-      color: #fda4af;
-    }
-
-    .btn-rose:hover {
-      background: rgba(251, 113, 133, 0.24);
-    }
-
-    .speed-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .speed-pill {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border-light);
-      background: var(--bg-canvas);
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .speed-pill.active {
-      background: rgba(52, 211, 153, 0.18);
-      border-color: rgba(52, 211, 153, 0.55);
-      color: #6ee7b7;
-    }
-
-    /* =========================================================================
-       2. 主視覺區（左 60% 轉盤模擬 / 右 40% FBD + KPI）
-       ========================================================================= */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.48fr 1fr;
-      gap: 16px;
-      align-items: stretch;
-    }
-
-    .canvas-wrap {
-      position: relative;
-      width: 100%;
-      background-color: var(--bg-canvas);
-      background-image:
-        linear-gradient(to right, rgba(30, 45, 74, 0.35) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(30, 45, 74, 0.35) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-
-    .canvas-wrap canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    .sim-canvas-box {
-      height: 490px;
-    }
-
-    .fbd-canvas-box {
-      height: 270px;
-    }
-
-    .legend-inline {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .legend-line {
-      width: 12px;
-      height: 3px;
-      border-radius: 2px;
-      display: inline-block;
-    }
-
-    .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* 6 個即時 KPI 卡片 */
+    /* KPI Strip */
     .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px; margin-bottom: 16px;
     }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; position: relative; overflow: hidden;
+    }
+    .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--cyan); }
+    .kpi.emerald::before { background: var(--emerald); }
+    .kpi.amber::before { background: var(--amber); }
+    .kpi.rose::before { background: var(--rose); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); }
+    .kpi-val { font-size: 1.38rem; font-weight: 800; color: var(--white); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
-    .kpi-card {
-      background: var(--bg-card);
+    /* Main Grid */
+    .main-grid {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 16px;
+    }
+    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .panel-title { font-size: 1rem; font-weight: 700; color: var(--white); }
+    .status-pill {
+      font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(52,211,153,0.14); color: var(--emerald); border: 1px solid rgba(52,211,153,0.4);
+    }
+    .status-pill.warn { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.45); }
+    .status-pill.danger { background: rgba(251,113,133,0.18); color: var(--rose); border-color: rgba(251,113,133,0.55); }
+
+    canvas {
+      width: 100%; display: block; border-radius: 10px; background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
     }
 
-    .kpi-label {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    /* Controls */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      cursor: pointer; font-family: inherit; font-weight: 700; font-size: 0.86rem;
+      padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--elev); color: var(--white); transition: 0.15s ease;
+    }
+    button:hover { border-color: var(--cyan); background: #1e2d4d; }
+    button.primary { background: var(--cyan); color: #06101f; border-color: var(--cyan); }
+    button.primary:hover { filter: brightness(1.08); }
+    button.active-mode { background: rgba(245,158,11,0.2); border-color: var(--amber); color: var(--amber); }
+
+    .controls-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .slider-box { background: var(--elev); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); }
+    .slider-top { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; }
+    .slider-top span:first-child { color: var(--muted); }
+    .slider-top span:last-child { color: var(--cyan); font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+    /* Bottom Grid */
+    .bottom-grid {
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px;
+    }
+    @media (max-width: 920px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+    .step-list { display: flex; flex-direction: column; gap: 10px; }
+    .step-card {
+      background: var(--elev); border: 1px solid var(--border); border-left: 3px solid var(--cyan);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .step-card.rose { border-left-color: var(--rose); }
+    .step-card.amber { border-left-color: var(--amber); }
+    .step-card.emerald { border-left-color: var(--emerald); }
+    .step-title { font-size: 0.86rem; font-weight: 700; color: var(--cyan); margin-bottom: 3px; }
+    .step-card.rose .step-title { color: var(--rose); }
+    .step-card.amber .step-title { color: var(--amber); }
+    .step-card.emerald .step-title { color: var(--emerald); }
+    .step-math { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; color: var(--white); }
+    .step-note { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    footer { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 18px; padding-bottom: 10px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-group">
+      <h1><span>SpinLab</span>｜旋轉平台彈性繫繩與斷裂安全模擬</h1>
+      <p>動力學第三章期末小專題・課本例題 3-16（彈性伸長量）&amp; 例題 3-17（極限斷裂時間）即時互動實驗室</p>
+    </div>
+    <div class="badge-row">
+      <span class="badge">n-t-b 座標系</span>
+      <span class="badge">虎克定律 F = kΔx</span>
+      <span class="badge warn" id="modeBadge">課本標準模型 (r = r₀)</span>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">目前時間 t / 斷裂時間 t_break</div>
+      <div class="kpi-val" id="kpiTime">5.00 s / 7.21 s</div>
+      <div class="kpi-sub" id="kpiAccel">切線加速度 a_t = 0.981 m/s²</div>
+    </div>
+    <div class="kpi emerald">
+      <div class="kpi-label">物體切線速度 v</div>
+      <div class="kpi-val" id="kpiVel">4.905 m/s</div>
+      <div class="kpi-sub" id="kpiAn">法線加速度 a_n = 24.06 m/s²</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-label">彈性繩向心張力 F_n</div>
+      <div class="kpi-val" id="kpiFn">48.12 N</div>
+      <div class="kpi-sub" id="kpiRatio">佔極限張力 48.1%</div>
+    </div>
+    <div class="kpi rose">
+      <div class="kpi-label">繩索總長度 x = r₀ + Δx</div>
+      <div class="kpi-val" id="kpiLen">1.160 m</div>
+      <div class="kpi-sub" id="kpiDx">伸長量 Δx = 0.160 m</div>
+    </div>
+  </section>
+
+  <section class="main-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">① 旋轉平台俯視模擬（含斷裂切線飛出）</div>
+        <span class="status-pill" id="statusPill">安全負載中</span>
+      </div>
+      <canvas id="simCanvas" width="680" height="420"></canvas>
+      <div class="btn-row">
+        <button class="primary" id="btnPlay">▶ 從 t=0 播放加速</button>
+        <button id="btnPause">⏸ 暫停</button>
+        <button id="btnEx16">📌 跳至例題 3-16 (t = 5.0 s)</button>
+        <button id="btnEx17">💥 跳至例題 3-17 斷裂點</button>
+        <button id="btnToggleModel">🔄 切換自洽半徑模型 (r = r₀ + Δx)</button>
+        <button id="btnReset">↺ 回復課本預設</button>
+      </div>
+      <div class="controls-grid">
+        <div class="slider-box">
+          <div class="slider-top"><span>時間 t (s)</span><span id="valT">5.00 s</span></div>
+          <input type="range" id="slT" min="0" max="9.5" step="0.01" value="5.00" />
+        </div>
+        <div class="slider-box">
+          <div class="slider-top"><span>彈性係數 k (N/m)</span><span id="valK">300 N/m</span></div>
+          <input type="range" id="slK" min="100" max="600" step="10" value="300" />
+        </div>
+        <div class="slider-box">
+          <div class="slider-top"><span>繩索原長 r₀ (m)</span><span id="valR0">1.00 m</span></div>
+          <input type="range" id="slR0" min="0.5" max="2.0" step="0.05" value="1.00" />
+        </div>
+        <div class="slider-box">
+          <div class="slider-top"><span>物體質量 m (kg)</span><span id="valM">2.0 kg</span></div>
+          <input type="range" id="slM" min="0.5" max="5.0" step="0.1" value="2.0" />
+        </div>
+        <div class="slider-box">
+          <div class="slider-top"><span>動摩擦係數 μ_k</span><span id="valMu">0.10</span></div>
+          <input type="range" id="slMu" min="0.04" max="0.30" step="0.01" value="0.10" />
+        </div>
+        <div class="slider-box">
+          <div class="slider-top"><span>極限張力 T_max (N)</span><span id="valTmax">100 N</span></div>
+          <input type="range" id="slTmax" min="40" max="200" step="5" value="100" />
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">② 即時 n-t 座標自由體圖 (FBD) 與鉛垂平衡</div>
+      </div>
+      <canvas id="fbdCanvas" width="500" height="470"></canvas>
+    </div>
+  </section>
+
+  <section class="bottom-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">③ 即時動力學推導（例題 3-16 &amp; 3-17）</div>
+      </div>
+      <div class="step-list" id="formulaCards"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">④ 張力與伸長量隨時間演變曲線</div>
+      </div>
+      <canvas id="chartCanvas" width="520" height="320"></canvas>
+    </div>
+  </section>
+
+  <footer>
+    SpinLab Dynamics Simulator · 可直接部署於 GitHub Pages
+  </footer>
+</div>
+
+<script>
+(() => {
+  const G = 9.81;
+  const defaults = {
+    t: 5.0,
+    k: 300,
+    r0: 1.0,
+    m: 2.0,
+    mu: 0.10,
+    tmax: 100,
+    selfConsistentR: false
+  };
+
+  let state = { ...defaults };
+  let playing = false;
+  let lastTs = null;
+
+  const els = {
+    modeBadge: document.getElementById("modeBadge"),
+    statusPill: document.getElementById("statusPill"),
+    kpiTime: document.getElementById("kpiTime"),
+    kpiAccel: document.getElementById("kpiAccel"),
+    kpiVel: document.getElementById("kpiVel"),
+    kpiAn: document.getElementById("kpiAn"),
+    kpiFn: document.getElementById("kpiFn"),
+    kpiRatio: document.getElementById("kpiRatio"),
+    kpiLen: document.getElementById("kpiLen"),
+    kpiDx: document.getElementById("kpiDx"),
+    formulaCards: document.getElementById("formulaCards"),
+    slT: document.getElementById("slT"),
+    slK: document.getElementById("slK"),
+    slR0: document.getElementById("slR0"),
+    slM: document.getElementById("slM"),
+    slMu: document.getElementById("slMu"),
+    slTmax: document.getElementById("slTmax"),
+    valT: document.getElementById("valT"),
+    valK: document.getElementById("valK"),
+    valR0: document.getElementById("valR0"),
+    valM: document.getElementById("valM"),
+    valMu: document.getElementById("valMu"),
+    valTmax: document.getElementById("valTmax"),
+    btnPlay: document.getElementById("btnPlay"),
+    btnPause: document.getElementById("btnPause"),
+    btnEx16: document.getElementById("btnEx16"),
+    btnEx17: document.getElementById("btnEx17"),
+    btnToggleModel: document.getElementById("btnToggleModel"),
+    btnReset: document.getElementById("btnReset"),
+    simCanvas: document.getElementById("simCanvas"),
+    fbdCanvas: document.getElementById("fbdCanvas"),
+    chartCanvas: document.getElementById("chartCanvas")
+  };
+
+  // 預設切線加速度模型：a_t = mu * g (等切向加速啟動)
+  function computeAtTime(t) {
+    const { k, r0, m, mu, tmax, selfConsistentR } = state;
+    const at = mu * G;
+    const v = at * t;
+    const rEffective = selfConsistentR
+      ? (r0 * k) / Math.max(k - (m * v * v) / Math.max(r0, 0.05), 1e-3)
+      : r0;
+    const an = (v * v) / rEffective;
+    const fnRaw = m * an;
+    const broken = fnRaw >= tmax;
+    const fn = broken ? tmax : fnRaw;
+    const dx = fn / k;
+    const totalLen = r0 + dx;
+
+    // 斷裂時間 t_break 求解：m * (mu*g)^2 * t^2 / r0 = tmax  =>  t = sqrt(tmax * r0 / m) / (mu*g)
+    const rForBreak = selfConsistentR ? (r0 - tmax / k) : r0;
+    const tBreak = Math.sqrt((tmax * Math.max(rForBreak, 0.05)) / m) / Math.max(at, 1e-6);
+
+    // 角位移 theta(t) = 0.5 * alpha * t^2 = 0.5 * (at / r) * t^2
+    const theta = 0.5 * (at / rEffective) * t * t;
+
+    return { at, v, rEffective, an, fnRaw, fn, dx, totalLen, broken, tBreak, theta };
+  }
+
+  function syncSliders() {
+    els.slT.value = state.t.toFixed(2);
+    els.slK.value = state.k;
+    els.slR0.value = state.r0.toFixed(2);
+    els.slM.value = state.m.toFixed(1);
+    els.slMu.value = state.mu.toFixed(2);
+    els.slTmax.value = state.tmax;
+
+    els.valT.textContent = `${state.t.toFixed(2)} s`;
+    els.valK.textContent = `${state.k} N/m`;
+    els.valR0.textContent = `${state.r0.toFixed(2)} m`;
+    els.valM.textContent = `${state.m.toFixed(1)} kg`;
+    els.valMu.textContent = `${state.mu.toFixed(2)}`;
+    els.valTmax.textContent = `${state.tmax} N`;
+  }
+
+  function updateUI() {
+    syncSliders();
+    const d = computeAtTime(state.t);
+    const ratioPct = (d.fnRaw / state.tmax) * 100;
+
+    els.modeBadge.textContent = state.selfConsistentR
+      ? "自洽半徑模型 (r = r₀ + Δx)"
+      : "課本標準模型 (r = r₀)";
+
+    els.kpiTime.textContent = `${state.t.toFixed(2)} s / ${d.tBreak.toFixed(2)} s`;
+    els.kpiAccel.textContent = `切線加速度 a_t = ${d.at.toFixed(3)} m/s²`;
+    els.kpiVel.textContent = `${d.v.toFixed(3)} m/s`;
+    els.kpiAn.textContent = `法線加速度 a_n = ${d.an.toFixed(2)} m/s²`;
+    els.kpiFn.textContent = `${d.fn.toFixed(2)} N`;
+    els.kpiRatio.textContent = `佔極限張力 ${ratioPct.toFixed(1)}%`;
+    els.kpiLen.textContent = `${d.totalLen.toFixed(3)} m`;
+    els.kpiDx.textContent = `伸長量 Δx = ${d.dx.toFixed(3)} m`;
+
+    els.statusPill.className = "status-pill";
+    if (d.broken) {
+      els.statusPill.classList.add("danger");
+      els.statusPill.textContent = "繩索已達極限張力・切線飛出！";
+    } else if (ratioPct >= 75) {
+      els.statusPill.classList.add("warn");
+      els.statusPill.textContent = "接近極限張力警告";
+    } else {
+      els.statusPill.textContent = "安全負載中";
     }
 
-    .kpi-val-row {
-      margin-top: 4px;
-      display: flex;
-      align-items: baselin
+    els.formulaCards.innerHTML = `
+      <div class="step-card">
+        <div class="step-title">1. 運動學速度與法線加速度</div>
+        <div class="step-math">v(t) = a_t·t = ${d.v.toFixed(3)} m/s ｜ a_n = v² / r = ${d.an.toFixed(2)} m/s²</div>
+        <div class="step-note">使用半徑 r = ${d.rEffective.toFixed(3)} m</div>
+      </div>
+      <div class="step-card emerald">
+        <div class="step-title">2. 例題 3-16：虎克定律與伸長量 Δx</div>
+        <div class="step-math">F_n = m·a_n = ${d.fnRaw.toFixed(2)} N ⇒ Δx = F_n / k = ${d.dx.toFixed(4)} m</div>
+        <div class="step-note">繩索總長 x = r₀ + Δx = ${d.totalLen.toFixed(4)} m</div>
+      </div>
+      <div class="step-card ${d.broken ? "rose" : "amber"}">
+        <div class="step-title">3. 例題 3-17：極限張力與斷裂時間 t_break</div>
+        <div class="step-math">T_max = ${state.tmax} N ⇒ t_break ≈ ${d.tBreak.toFixed(2)} s</div>
+        <div class="step-note">${d.broken ? `已超過斷裂點（t - t_break = ${(state.t - d.tBreak).toFixed(2)} s），物體沿切線方向慣性飛出。` : "目前張力仍在安全範圍內。"}</div>
+      </div>
+    `;
+
+    drawSim(d);
+    drawFBD(d);
+    drawChart(d);
+  }
+
+  function drawSim(d) {
+    const canvas = els.simCanvas;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.48, cy = h * 0.52;
+    const scale = 125; // px per meter
+
+    // 平台圓盤
+    ctx.beginPath();
+    ctx.arc(cx, cy, state.r0 * scale + 55, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(24, 36, 62, 0.72)";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#243452";
+    ctx.stroke();
+
+    // 原長參考圓
+    ctx.beginPath();
+    ctx.arc(cx, cy, state.r0 * scale, 0, Math.PI * 2);
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 中心樞紐
+    ctx.beginPath();
+    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fill();
+
+    if (!d.broken) {
+      const bx = cx + Math.cos(d.theta) * (d.totalLen * scale);
+      const by = cy + Math.sin(d.theta) * (d.totalLen * scale);
+
+      // 繩索
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(bx, by);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = d.fnRaw / state.tmax > 0.75 ? "#f59e0b" : "#34d399";
+      ctx.stroke();
+
+      // 物體
+      ctx.beginPath();
+      ctx.arc(bx, by, 13, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#f8fafc";
+      ctx.stroke();
+
+      // 切線速度箭頭
+      const tx = -Math.sin(d.theta);
+      const ty = Math.cos(d.theta);
+      const vLen = Math.min(d.v * 14, 95);
+      drawArrow(ctx, bx, by, bx + tx * vLen, by + ty * vLen, "#34d399", "v");
+    } else {
+      const db = computeAtTime(d.tBreak);
+      const dtFly = state.t - d.tBreak;
+      const startX = cx + Math.cos(db.theta) * (db.totalLen * scale);
+      const startY = cy + Math.sin(db.theta) * (db.totalLen * scale);
+      const tx = -Math.sin(db.theta);
+      const ty = Math.cos(db.theta);
+
+      const bx = startX + tx * db.v * dtFly * scale;
+      const by = startY + ty * db.v * dtFly * scale;
+
+      // 切線軌跡虛線
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(bx, by);
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = "#fb7185";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 飛出物體
+      ctx.beginPath();
+      ctx.arc(bx, by, 13, 0, Math.PI * 2);
+      ctx.fillStyle = "#fb7185";
+      ctx.fill();
+      ctx.strokeStyle = "#fff1f2";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+
+  function drawFBD(d) {
+    const canvas = els.fbdCanvas;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.5, cy = h * 0.48;
+
+    // n-t 軸標示
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(60, cy); ctx.lineTo(w - 60, cy);
+    ctx.moveTo(cx, 60); ctx.lineTo(cx, h - 80);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "12px sans-serif";
+    ctx.fillText("-n (向心內側)", 64, cy - 8);
+    ctx.fillText("+n (離心外側)", w - 135, cy - 8);
+    ctx.fillText("+t (切線加速)", cx + 10, 74);
+    ctx.fillText("鉛垂面：N = mg", cx + 10, h - 88);
+
+    // 質點
+    ctx.beginPath();
+    ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+    ctx.fillStyle = "#18243e";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#38bdf8";
+    ctx.stroke();
+
+    // 張力 F_n (指向 -n)
+    const fnLen = Math.min((d.fn / state.tmax) * 140, 145);
+    if (!d.broken) {
+      drawArrow(ctx, cx, cy, cx - fnLen, cy, "#f59e0b", `F_n = ${d.fn.toFixed(1)} N`);
+    } else {
+      drawArrow(ctx, cx, cy, cx - 35, cy, "#fb7185", "斷裂 (F_n = 0)");
+    }
+
+    // 切向合力 m*a_t
+    const ftLen = Math.min(d.m * d.at * 22, 110);
+    drawArrow(ctx, cx, cy, cx, cy - ftLen, "#34d399", `m·a_t = ${(d.m * d.at).toFixed(2)} N`);
+
+    // 底部鉛垂平衡資訊
+    const weight = state.m * G;
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "13px sans-serif";
+    ctx.fillText(`重量 W = m·g = ${weight.toFixed(2)} N ｜ 支撐力 N = ${weight.toFixed(2)} N`, 50, h - 42);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText(`動摩擦力 f_k = μ_k·N = ${(state.mu * weight).toFixed(2)} N`, 50, h - 20);
+  }
+
+  function drawChart(currentD) {
+    const canvas = els.chartCanvas;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 48, padR = 20, padT = 20, padB = 34;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    const maxT = parseFloat(els.slT.max);
+    const maxF = Math.max(state.tmax * 1.25, 120);
+
+    // 座標軸
+    ctx.strokeStyle = "#243452";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + ph);
+    ctx.lineTo(padL + pw, padT + ph);
+    ctx.stroke();
+
+    // T_max 極限線
+    const yTmax = padT + ph - (state.tmax / maxF) * ph;
+    ctx.beginPath();
+    ctx.moveTo(padL, yTmax);
+    ctx.lineTo(padL + pw, yTmax);
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = "#fb7185";
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fb7185";
+    ctx.font = "11px sans-serif";
+    ctx.fillText(`T_max = ${state.tmax} N`, padL + 6, yTmax - 5);
+
+    // F_n(t) 曲線
+    ctx.beginPath();
+    const steps = 120;
+    for (let i = 0; i <= steps; i++) {
+      const ti = (i / steps) * maxT;
+      const di = computeAtTime(ti);
+      const px = padL + (ti / maxT) * pw;
+      const py = padT + ph - (Math.min(di.fnRaw, maxF) / maxF) * ph;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // 當前時間標記
+    const curX = padL + (state.t / maxT) * pw;
+    const curY = padT + ph - (Math.min(currentD.fnRaw, maxF) / maxF) * ph;
+    ctx.beginPath();
+    ctx.arc(curX, curY, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#34d399";
+    ctx.fill();
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px sans-serif";
+    ctx.fillText("0 s", padL, h - 12);
+    ctx.fillText(`${maxT.toFixed(1)} s`, padL + pw - 24, h - 12);
+    ctx.fillText(`${maxF.toFixed(0)} N`, 6, padT + 10);
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const headLen = 8;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(label, x2 + 6, y2 - 4);
+    }
+    ctx.restore();
+  }
+
+  function stepAnimation(ts) {
+    if (!playing) return;
+    if (lastTs !== null) {
+      const dt = (ts - lastTs) / 1000;
+      state.t += dt;
+      const maxT = parseFloat(els.slT.max);
+      if (state.t >= maxT) {
+        state.t = maxT;
+        playing = false;
+      }
+      updateUI();
+    }
+    lastTs = ts;
+    if (playing) requestAnimationFrame(stepAnimation);
+  }
+
+  // 事件綁定
+  els.btnPlay.addEventListener("click", () => {
+    if (state.t >= parseFloat(els.slT.max) - 0.01) state.t = 0;
+    playing = true;
+    lastTs = null;
+    updateUI();
+    requestAnimationFrame(stepAnimation);
+  });
+
+  els.btnPause.addEventListener("click", () => {
+    playing = false;
+    lastTs = null;
+  });
+
+  els.btnEx16.addEventListener("click", () => {
+    playing = false;
+    state.t = 5.0;
+    updateUI();
+  });
+
+  els.btnEx17.addEventListener("click", () => {
+    playing = false;
+    const d = computeAtTime(state.t);
+    state.t = Math.min(d.tBreak, parseFloat(els.slT.max));
+    updateUI();
+  });
+
+  els.btnToggleModel.addEventListener("click", () => {
+    state.selfConsistentR = !state.selfConsistentR;
+    updateUI();
+  });
+
+  els.btnReset.addEventListener("click", () => {
+    playing = false;
+    state = { ...defaults };
+    updateUI();
+  });
+
+  els.slT.addEventListener("input", (e) => { playing = false; state.t = parseFloat(e.target.value); updateUI(); });
+  els.slK.addEventListener("input", (e) => { state.k = parseFloat(e.target.value); updateUI(); });
+  els.slR0.addEventListener("input", (e) => { state.r0 = parseFloat(e.target.value); updateUI(); });
+  els.slM.addEventListener("input", (e) => { state.m = parseFloat(e.target.value); updateUI(); });
+  els.slMu.addEventListener("input", (e) => { state.mu = parseFloat(e.target.value); updateUI(); });
+  els.slTmax.addEventListener("input", (e) => { state.tmax = parseFloat(e.target.value); updateUI(); });
+
+  updateUI();
+})();
+</script>
+</body>
+</html>
